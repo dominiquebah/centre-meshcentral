@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "id": "delais",
+  "title": "Durées de session",
+  "help": "Les durées s’expriment en minutes. Prévoyez une interruption des sessions si vous appliquez des changements.",
+  "fields": [
+    "d.userSessionIdleTimeout",
+    "d.logoutOnIdleSessionTimeout"
+  ]
+}

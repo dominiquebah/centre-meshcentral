@@ -1,0 +1,13 @@
+{
+  "ssh": "mon-vps",
+  "host": "mesh.example.org",
+  "public": 443,
+  "port": 4430,
+  "protocol": "http",
+  "mode": "auto",
+  "target": "",
+  "domain": "",
+  "path": "",
+  "package": "",
+  "backup": ""
+}

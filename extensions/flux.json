@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "id": "flux",
+  "title": "Performances web",
+  "help": "Choisissez Ping ou Pong pour le navigateur. Les réglages de compression et de qualité influencent la bande passante.",
+  "fields": [
+    "s.browserPing",
+    "s.browserPong",
+    "s.compression",
+    "s.allowHighQualityDesktop",
+    "s.desktopMultiplex",
+    "d.minify"
+  ]
+}

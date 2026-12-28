@@ -1,0 +1,7 @@
+{
+  "api": 1,
+  "id": "session-web",
+  "title": "Session web",
+  "help": "Durée du cookie de session en minutes. Une valeur courte peut imposer une reconnexion plus fréquente.",
+  "fields": ["s.sessionTime"]
+}

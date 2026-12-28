@@ -1,0 +1,15 @@
+{
+  "api": 1,
+  "id": "apparence",
+  "title": "Apparence web",
+  "help": "Modifie les pages web de MeshCentral, y compris les écrans de connexion et les préférences visuelles.",
+  "fields": [
+    "d.siteStyle",
+    "d.nightMode",
+    "d.showModernUIToggle",
+    "d.scrollToTop",
+    "d.mobileSite",
+    "d.welcomePictureFullScreen",
+    "s.nice404"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "api": 1,
+  "id": "parc",
+  "title": "Affichage du parc",
+  "help": "Choisissez les informations visibles dans la liste des postes et les critères de recherche.",
+  "fields": [
+    "d.maxDeviceView",
+    "d.deviceSearchBarServerAndClientName",
+    "d.deviceSearchBarGroupName",
+    "d.showNotesPanel",
+    "d.collapseGroups"
+  ]
+}

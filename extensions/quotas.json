@@ -1,0 +1,15 @@
+{
+  "api": 1,
+  "id": "quotas",
+  "title": "Quotas et limites",
+  "help": "Vérifiez les volumes et connexions existants avant de réduire une limite. Les quotas de fichiers sont en kilo-octets.",
+  "fields": [
+    "d.userQuota",
+    "d.meshQuota",
+    "d.limits.MaxDevices",
+    "d.limits.MaxUserAccounts",
+    "d.limits.MaxUserSessions",
+    "d.limits.MaxAgentSessions",
+    "d.limits.MaxSingleUserSessions"
+  ]
+}
