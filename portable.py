@@ -25,6 +25,9 @@ from client import (
     request,
     same,
     check,
+    coerce_union,
+    kind_of,
+    type_label,
     base,
     fields,
     choices,
@@ -371,9 +374,8 @@ class Console:
         ttk.Button(top, text=tr("Actualiser"), command=self.refresh).pack(side="right")
         self.history = ttk.Combobox(top, state="readonly", width=23)
         self.history.pack(side="right", padx=4)
-        self.history.bind(
-            "<<ComboboxSelected>>", lambda _: self.refresh(preview=self.history.get())
-        )
+        self.history_map = {}
+        self.history.bind("<<ComboboxSelected>>", self.pick_history)
         filterbar = ttk.Frame(panel, padding=8)
         filterbar.pack(fill="x")
         self.group = ttk.Combobox(
@@ -473,7 +475,11 @@ class Console:
                 return messagebox.showerror(tr("Serveur"), d["error"], parent=self.w)
             self.d = d
             self.pending = {}
-            self.history["values"] = d["history"]
+            legacy = d.get("legacy", [])
+            self.history_map = {
+                tr("Copie ancienne d'origine inconnue · ") + x: x for x in legacy
+            }
+            self.history["values"] = d["history"] + list(self.history_map)
             self.history.set(tr("Historique"))
             if d.get("preview") is not None:
                 for k in d["available"]:
@@ -510,8 +516,21 @@ class Console:
                     tr("Redémarrage et relecture terminés."),
                     parent=self.w,
                 )
+            if d.get("new_port") is not None:
+                messagebox.showinfo(
+                    tr("Port modifié"),
+                    tr("Le port du serveur est désormais ")
+                    + str(d["new_port"])
+                    + tr(". Mettez à jour le profil avant la prochaine connexion."),
+                    parent=self.w,
+                )
 
         run(self.w, lambda: request(self.c, **args), done)
+
+    def pick_history(self, _event=None):
+        """Prévisualise la copie choisie, y compris une ancienne copie marquée."""
+        label = self.history.get()
+        self.refresh(preview=self.history_map.get(label, label))
 
     def ready(self):
         """Vérifie la disponibilité et la compatibilité du serveur."""
@@ -594,6 +613,20 @@ class Console:
 
         panel = fit(win, 555, 215)
         ttk.Label(panel, text=title + "\n" + k, padding=14).pack()
+        kind_combo = None
+        kinds = []
+        if m.get("union") and not secret:
+            kinds = m.get("union_kinds") or []
+            kind_combo = ttk.Combobox(
+                panel,
+                state="readonly",
+                values=[type_label(x) for x in kinds],
+                width=12,
+            )
+            kind_combo.current(
+                kinds.index(kind_of(v)) if kind_of(v) in kinds else 0
+            )
+            kind_combo.pack(padx=18, pady=(0, 4), anchor="w")
         if opts and not secret:
             vals = [x for x in [None, *opts] if x == old or self.allowed(k, x)]
             e = ttk.Combobox(
@@ -632,18 +665,8 @@ class Console:
                 except ValueError:
                     return messagebox.showerror(title, tr("Nombre attendu"), parent=win)
             if m.get("union") and isinstance(value, str):
-                affiche = (
-                    ""
-                    if v is None or secret
-                    else (json.dumps(v) if isinstance(v, (list, dict, bool)) else str(v))
-                )
-                if value == affiche:
-                    value = v
-                elif value[:1] in ("[", "{"):
-                    try:
-                        value = json.loads(value)
-                    except (ValueError, TypeError):
-                        pass
+                kind = kinds[kind_combo.current()] if kind_combo else None
+                value = coerce_union(value, kind)
             if same(value, old):
                 self.pending.pop(k, None)
             elif self.allowed(k, value):
