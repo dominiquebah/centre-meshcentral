@@ -255,7 +255,7 @@ def check(values, pending, partial=False):
             continue
         if m["type"] == "string":
             if m.get("union"):
-                if not isinstance(v, (str, list, dict, bool, int, float, type(None))):
+                if not isinstance(v, (str, list, dict, bool, type(None))):
                     raise ValueError(label)
             elif not isinstance(v, str) or "\x00" in v:
                 raise ValueError(label)
