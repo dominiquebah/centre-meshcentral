@@ -301,6 +301,8 @@ def process(q):
                 return dict(
                     error="Le fichier a changé pendant le redémarrage. Vérifiez le service et la sauvegarde avant toute nouvelle écriture."
                 )
+            if MODE != "docker":
+                CHECK_PORT = json.loads(raw).get("settings", {}).get("port")
             write(raw)
             try:
                 if restart():
