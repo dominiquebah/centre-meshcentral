@@ -1,153 +1,151 @@
+# MeshCentral Control Center
 
-**[English](README.en.md) · [Je débute, ouvrir le guide pas à pas](docs/DEBUTER.md)**
+[Français](README.fr.md) · [New here? Start with the step-by-step guide](docs/START.md) · [Technical reference](docs/REFERENCE.en.md)
 
-Pour changer de langue, cliquez sur **English** ou **Français** dans la fenêtre principale. Votre choix reste sur ce PC.
+<p align="center"><img src="icon.svg" width="86" alt="MeshCentral Control Center logo"></p>
 
-<p align="center"><img src="icon.svg" width="86" alt="Logo du Centre de contrôle"></p>
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
+  <a href="https://www.python.org/downloads/"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB.svg?logo=python&logoColor=white"></a>
+  <a href="https://github.com/MeshCentral-org/MeshCentral/releases/tag/1.3.3"><img alt="MeshCentral 1.3.3" src="https://img.shields.io/badge/MeshCentral-1.3.3-brightgreen.svg"></a>
+  <img alt="Platform: Linux, Windows, macOS" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey.svg">
+  <img alt="UI: GTK 3 & Tkinter" src="https://img.shields.io/badge/UI-GTK%203%20%26%20Tkinter-orange.svg">
+</p>
 
-# Centre de contrôle MeshCentral
+**A desktop GUI to review, edit and apply MeshCentral server configuration safely — compare settings, back up before every restart and restore from a backup, all over SSH. Available in English and French.**
 
-**Préparez vos changements de configuration, vérifiez le serveur et le domaine concernés et gardez une copie avant chaque redémarrage.**
+Free and open-source (MIT) by [Dominique BAH](https://www.dominiquebah.fr/), a remote-support and networking professional based in Bourg-en-Bresse, France. Built for technicians, small IT teams and administrators who self-host MeshCentral.
 
-Application de bureau en français créée par **[Dominique BAH](https://www.dominiquebah.fr/)**, professionnel de la télémaintenance et des réseaux à Bourg-en-Bresse. Projet indépendant sous [licence MIT](LICENCE-FR.md), destiné aux techniciens, aux petites équipes informatiques et aux administrateurs qui hébergent leur propre serveur MeshCentral.
+[Try the demo](#quick-start) · [Compatibility](#compatibility) · [Source code guide](docs/ARCHITECTURE.md) · [Request support](https://www.dominiquebah.fr/contact.php)
 
-[Essayer la démo](#démarrage) · [Voir la compatibilité](#compatibilité) · [Demander un accompagnement](https://www.dominiquebah.fr/contact.php) · [Documentation technique](docs/ARCHITECTURE.md)
+![Demo on Linux — choosing connection rules for a domain](apercu.png)
 
-![Démonstration sous Linux, choix des règles de connexion pour un domaine](apercu.png)
+## What it does
 
-## Ce que vous pouvez faire
+Imagine two MeshCentral installations: one for testing and one for clients. You want to tune the remote-desktop quality on the first without touching the second.
 
-Imaginez deux installations MeshCentral, une pour les tests et une pour les clients. Vous voulez ajuster la qualité du bureau distant sur la première, sans toucher à la seconde.
+1. Open the test profile. Each window keeps its own target.
+2. Search for **quality**. The Control Center finds the "qualité" label even without accents.
+3. Check the server name, the detected service and the configuration path. The summary separates changes common to every domain from those of the selected domain.
+4. Confirm only during a maintenance window. The Control Center backs up the configuration, restarts the service and re-reads the values. Preview an older copy from **History**.
 
-1. Ouvrez le profil de test. Chaque fenêtre conserve sa propre cible.
-2. Cherchez **qualite**. Le Centre retrouve le libellé « qualité » même sans accent.
-3. Vérifiez le nom du serveur, le service détecté et le chemin de configuration. Le récapitulatif distingue les changements communs à tous les domaines de ceux du domaine sélectionné.
-4. Confirmez uniquement pendant un créneau de maintenance. Le Centre sauvegarde la configuration, redémarre le service et relit les valeurs. Vous pouvez prévisualiser une ancienne copie depuis **Historique**.
+### Professional services
 
-### Un projet à installer ou à reprendre ?
+I am **Dominique BAH**. I offer remote assistance to review your installation, prepare your SSH profiles or guide a first change with backup and post-restart verification. I can also train your team on the Control Center.
 
-Je suis **Dominique BAH**. Je propose une intervention à distance pour vérifier votre installation, préparer vos profils SSH ou accompagner une première modification avec sauvegarde et contrôle après redémarrage. Je peux aussi former votre équipe à l’utilisation du Centre.
+**The software is free. Services are optional and quoted separately.** Tell me your operating system, your MeshCentral version and your goal. Never send passwords, SSH keys or configuration files.
 
-**Le logiciel est libre. Les prestations sont facultatives et sur devis.** Précisez votre système, votre version de MeshCentral et votre objectif. Ne transmettez ni mot de passe, ni clé SSH, ni fichier de configuration.
-
-| Contacter Dominique BAH | Coordonnées professionnelles |
+| Contact | Details |
 | --- | --- |
-| Téléphone | [+33 7 49 02 42 41](tel:+33749024241) · du lundi au samedi, de 9 h à 19 h, heure de Paris |
-| WhatsApp | [Écrire à Dominique](https://wa.me/33749024241) |
-| Courriel | [dominiquebah@orange.fr](mailto:dominiquebah@orange.fr) |
-| Site et devis | [www.dominiquebah.fr](https://www.dominiquebah.fr/) · [Formulaire de contact](https://www.dominiquebah.fr/contact.php) |
-| Adresse | Dominique BAH, entreprise individuelle · 55 avenue Jean Jaurès, 01000 Bourg-en-Bresse, France |
+| Phone | [+33 7 49 02 42 41](tel:+33749024241) · Monday to Saturday, 9 am – 7 pm Paris time |
+| WhatsApp | [Message Dominique](https://wa.me/33749024241) |
+| Email | [dominiquebah@orange.fr](mailto:dominiquebah@orange.fr) |
+| Website & quotes | [www.dominiquebah.fr](https://www.dominiquebah.fr/) · [Contact form](https://www.dominiquebah.fr/contact.php) |
+| Address | Dominique BAH, sole proprietor · 55 avenue Jean Jaurès, 01000 Bourg-en-Bresse, France |
 
-[Voir la fiche d’accompagnement dans le logiciel](docs/aide.png) · [Contribuer au projet](CONTRIBUTING.md)
+[See the in-app help](docs/aide.png) · [Contribute](CONTRIBUTING.md)
 
-## Catalogue et extensions
+## Quick start
 
-**Catalogue et extensions** permet de parcourir le schéma officiel 1.3.3 hors ligne et d’exporter les résultats filtrés en CSV. Il recense 807 propriétés nommées et 59 entrées de structure, dont les éléments de tableaux, les modèles dynamiques et les motifs. Une propriété partagée par plusieurs domaines est décrite une seule fois. Cette vue n’affiche aucune valeur du serveur.
-
-Les cinq extensions intégrées ajoutent 27 champs pour l’apparence, le parc, les performances web, les limites et les sessions. Les formulaires proposent 558 champs de référence : 98 aux libellés français précis (dont 2 en lecture seule) et 460 générés automatiquement depuis le schéma officiel. Les valeurs confidentielles (mots de passe, clés, certificats) sont masquées à la saisie. La mention **Référence** indique une entrée documentaire. **Disponible** désigne une option de module inactive. Les rubriques supplémentaires sont accessibles en faisant défiler la colonne de gauche.
-
-Consultez le [guide des extensions](EXTENSIONS.md) pour essayer le module personnel fourni. Le tableau suivant suppose les cinq extensions intégrées actives et aucune extension personnelle. Le dernier essai sous Docker a porté sur six changements, dont quatre champs des extensions. La totalité des combinaisons possibles n’a pas été testée.
-
-## Compatibilité
-
-| MeshCentral | Champs proposés | Vérifications |
-| --- | ---: | --- |
-| 1.3.3 | 558 | Serveur réel sous Docker en laboratoire, six changements, redémarrage, relecture et restauration |
-| 1.3.2 | 554 | Lecture sur un serveur systemd, écriture simulée |
-| 1.3.1 | 550 | Comparaison des schémas |
-| 1.3.0 | 541 | Comparaison des schémas |
-| 1.2.6 | 534 | Comparaison des schémas |
-| 1.2.5 | 526 | Comparaison des schémas |
-| 1.2.1 à 1.2.4 | 524 | Comparaison des schémas |
-| 1.1.60 et 1.2.0 | 522 | Comparaison des schémas |
-| Autres versions | Lecture seule | Interprétation indicative selon le schéma 1.3.3 |
-
-La version de référence est [MeshCentral 1.3.3](https://github.com/MeshCentral-org/MeshCentral/releases/tag/1.3.3). Elle ajoute au catalogue le délai de partage d’écran iOS au niveau du serveur et du domaine, ainsi que la politique des comptes du terminal. Le logiciel ne met jamais MeshCentral à jour. La compatibilité du schéma ne garantit pas le comportement de chaque agent.
-
-## Démarrage
-
-Prérequis du poste : Python 3.10 ou plus récent et Tk. Pour une connexion réelle, installez aussi le client OpenSSH. Après extraction, ouvrez un terminal dans le dossier contenant ce fichier. Sur Linux ou macOS, lancez les commandes suivantes.
+Prerequisites: Python 3.10 or later with Tk. For a real connection, also install the OpenSSH client. After extracting, open a terminal in the folder that contains this file. On Linux or macOS run:
 
 ```sh
 python3 diagnostic.py
 python3 portable.py
 ```
 
-Sous Windows, lancez `Windows.cmd`. Pour vérifier l’environnement, utilisez `py -3 diagnostic.py`. Choisissez **Démo** puis modifiez un champ et cliquez sur **Voir les changements**. Aucune connexion SSH n’est nécessaire pour ce parcours.
+On Windows, launch `Windows.cmd`. To check the environment, run `py -3 diagnostic.py`. Choose **Demo**, change a field and click **View changes**. No SSH connection is needed for this walkthrough.
+
+Follow the [step-by-step guide](docs/START.md) for your first session.
 
 <details>
-<summary>Voir le gestionnaire de connexions et le catalogue</summary>
+<summary>View the connection manager and the catalog</summary>
 
-![Créer un profil de serveur](docs/connexion.png)
+![Create a server profile](docs/connexion.png)
 
-![Explorer les réglages et exporter une sélection](docs/catalogue.png)
+![Browse settings and export a selection](docs/catalogue.png)
 
 </details>
 
-| Poste | Lancement | Validation |
+| Platform | Launch | Validation |
 | --- | --- | --- |
-| Linux avec GTK 3 | `python3 app.py` | Testé sous Linux |
-| Linux avec Tk | `python3 portable.py` | Interface testée sous Linux |
-| Windows | `Windows.cmd` ou `py -3 portable.py` | À tester sur Windows |
-| macOS | `python3 portable.py` ou `sh macOS.command` | À tester sur macOS |
+| Linux with GTK 3 | `python3 app.py` | Tested on Linux |
+| Linux with Tk | `python3 portable.py` | Interface tested on Linux |
+| Windows | `Windows.cmd` or `py -3 portable.py` | To be tested on Windows |
+| macOS | `python3 portable.py` or `sh macOS.command` | To be tested on macOS |
 
-Sous Debian, les paquets utiles sont `python3-tk`, `openssh-client` et, pour GTK, `python3-gi` et `gir1.2-gtk-3.0`. Sur GNOME, `python3 installer.py` crée le lanceur et l’ajoute au dock. Conservez ensuite le dossier à sa place. Pour la démo GTK hors ligne, lancez `CENTRE_MESH_DEMO=1 python3 app.py`.
+On Debian, the useful packages are `python3-tk`, `openssh-client`, and for GTK `python3-gi` and `gir1.2-gtk-3.0`. On GNOME, `python3 installer.py` creates the launcher and adds it to the dock. Keep the folder where it is. For the offline GTK demo, run `CENTRE_MESH_DEMO=1 python3 app.py`.
 
-## Connecter son premier serveur
+## Connect your first server
 
-1. Préparez un alias OpenSSH fonctionnel et vérifiez la clé d’hôte. L’accès doit fonctionner sans saisie interactive. Ne placez aucune clé ni aucun mot de passe dans le projet.
-2. Ouvrez **Serveurs** dans GTK ou lancez l’interface portable. Nommez le profil, renseignez l’alias SSH et le nom DNS public sans préfixe. Indiquez le port HTTPS public et le protocole du contrôle local.
-3. Pour systemd, saisissez le port interne sur l’hôte. Pour Docker, saisissez le port **dans le conteneur**. Le contrôle utilise le port publié sur la boucle locale IPv4, même si Docker le réattribue. En HTTPS, le certificat doit être valide pour le nom public.
-4. Cliquez sur **Tester**. La détection cherche un service ou un conteneur actif dont le nom contient meshcentral. En cas d’ambiguïté, choisissez le mode et la cible. Vérifiez les chemins proposés. Laissez le domaine vide pour le domaine principal.
-5. Cliquez sur **Enregistrer et ouvrir**. Ouvrez un autre profil pour administrer plusieurs serveurs dans des fenêtres séparées. Les profils résident dans `~/.config/centre-mesh/` sur le poste. Le fichier `server.example.json` illustre les champs.
+1. Prepare a working OpenSSH alias and verify the host key. Access must work without interactive prompts. Do not store any key or password in the project.
+2. Open **Servers** in GTK or launch the portable interface. Name the profile, fill in the SSH alias and the public DNS name without a prefix. Enter the public HTTPS port and the local control protocol.
+3. For systemd, enter the internal port on the host. For Docker, enter the port **inside the container**. Control uses the port published on the local IPv4 loopback, even if Docker reassigns it. Over HTTPS, the certificate must be valid for the public name.
+4. Click **Test**. Detection looks for an active service or container whose name contains meshcentral. If ambiguous, choose the mode and target. Check the proposed paths. Leave the domain empty for the main domain.
+5. Click **Save and open**. Open another profile to manage several servers in separate windows. Profiles live in `~/.config/centre-mesh/` on your computer. `server.example.json` illustrates the fields.
 
-### Serveur requis
+See the [setup and troubleshooting guide](docs/REFERENCE.en.md) for details.
 
-Hôte Linux avec Python 3, curl, systemd ou Docker, port local accessible et fichier JSON standard contenant les objets settings et domains. Pour Docker, montez le dossier de données entier en écriture. Le chemin de config.json se trouve sur l’hôte et celui de package.json dans le conteneur. Les montages du seul fichier config.json et les images qui régénèrent le fichier au démarrage ne sont pas pris en charge.
+### Required server
 
-Le compte SSH doit pouvoir lire les fichiers, créer des copies privées, préserver propriétaire et groupe, remplacer le JSON et redémarrer la cible. Le dossier des sauvegardes par défaut est un sous-dossier de `/var/backups/centre-mesh` propre au chemin du fichier. Utilisez un dossier distinct et privé par installation. Le code envoyé par SSH s’exécute avec les permissions du compte. Relisez-le avant de lui accorder un accès privilégié.
+Linux host with Python 3, curl, systemd or Docker, a reachable local port and a standard JSON file containing the settings and domains objects. For Docker, mount the whole data folder with write access. The config.json path is on the host and the package.json path inside the container. Mounting config.json alone, or images that regenerate the file at startup, are not supported.
 
-## Utilisation
+The SSH account must be able to read files, create private copies, preserve owner and group, replace the JSON and restart the target. The default backup folder is a subfolder of `/var/backups/centre-mesh` specific to the file path. Use a distinct, private folder per installation. The code sent over SSH runs with the account's permissions. Review it before granting privileged access.
 
-Sur Linux avec GTK, cliquez sur **‹** près du nom MeshCentral pour replier la colonne de gauche. **☰ Menu** la rouvre. Dans une petite fenêtre, choisissez une rubrique ou appuyez sur **Échap** pour retrouver le formulaire. Vous pouvez redimensionner la fenêtre sans perdre vos saisies. Dans la version portable, utilisez les barres de défilement pour atteindre les boutons si le bureau est trop petit.
+## Catalog and extensions
 
-1. Vérifiez le nom du serveur en haut. Recherchez un paramètre ou choisissez une rubrique. « Par défaut » signifie que la clé est absente. La petite ligne indique sa portée et, si disponible, la valeur du schéma.
-2. Ajustez les champs. Effacer un champ texte ou numérique retire la valeur explicite. « Annuler » abandonne toutes les modifications locales.
-3. « Vérifier et appliquer » affiche les différences, le service détecté, le chemin du fichier et le nombre de modifications communes à tous les domaines. Après redémarrage, le Centre compare les valeurs relues aux changements demandés. Si un autre processus réécrit le fichier pendant un échec, il préserve cette intervention et signale le conflit. Confirmer provoque une sauvegarde de la configuration et un redémarrage qui interrompt les sessions. Prévoyez une fenêtre de maintenance.
-4. « Historique » propose les vingt dernières copies. La prévisualisation recharge seulement les paramètres gérés et autorisés. Vérifiez les différences avant de confirmer. Les copies complètes restent privées sur le serveur sans purge automatique.
+**Catalog and extensions** lets you browse the official 1.3.3 schema offline and export filtered results to CSV. It lists 807 named properties and 59 structure entries, including array items, dynamic models and patterns. A property shared by several domains is described once. This view never shows server values.
 
-Les paramètres s’appliquent au serveur ou au domaine sélectionné. « Postes et groupes » ouvre la console officielle. Les règles individuelles peuvent compléter celles du domaine. Les agents existants ne sont pas réinstallés. Le nom du service et le dossier d’installation restent en lecture seule. Les demandes d’accord, les notifications et les accords automatiques sont modifiables librement. Aucun masquage d’adresse IP : l’anonymat réseau se règle côté agent, pas ici. Le catalogue couvre l’ensemble des réglages scalaires simples. Les structures non linéaires (tableaux, objets libres, clés dynamiques) restent accessibles dans la console web officielle.
+The five built-in extensions add 27 fields for appearance, fleet, web performance, limits and sessions. The forms offer 558 reference fields: 98 with precise French labels (2 read-only) and 460 generated automatically from the official schema. Confidential values (passwords, keys, certificates) are masked on entry. **Reference** marks a documentation entry. **Available** marks an inactive module option. Additional sections are reached by scrolling the left column.
 
-## Mises à jour
+Read the [extensions guide](EXTENSIONS.en.md) to try the provided personal module. The table below assumes the five built-in extensions active and no personal extension. The last Docker trial covered six changes, including four extension fields. Not every possible combination has been tested.
 
-Le bouton **Mises à jour** se trouve dans la colonne de gauche de GTK et dans le gestionnaire de serveurs Tk. Il ouvre le même outil sur chaque plateforme.
+## Compatibility
 
-1. Cliquez sur **Rechercher les mises à jour**. Le logiciel vérifie les publications stables de MeshCentral, récupère le schéma officiel et compare les champs serveur et domaine à la version de référence livrée.
-2. Consultez les ajouts, suppressions et modifications. **Activer le catalogue** ajoute la prise en charge locale d’une version plus récente pour les seuls champs déjà connus et inchangés. Les nouvelles options nécessitent un examen et une mise à jour des formulaires. Une comparaison de schémas ne remplace pas un essai sur une installation de test.
-3. Actualisez chaque fenêtre de serveur. Une version inconnue reste en lecture seule tant que son catalogue n’est pas activé. Aucun redémarrage du serveur ni changement de configuration n’est nécessaire pour actualiser le catalogue.
-4. **Restaurer le précédent** échange la sélection de catalogues avec sa sauvegarde. Les copies sont locales dans `~/.config/centre-mesh/updates/`. Cette action ne modifie ni le logiciel installé ni les sauvegardes du serveur.
+| MeshCentral | Fields offered | Verification |
+| --- | ---: | --- |
+| 1.3.3 | 558 | Real Docker server in the lab, six changes, restart, re-read and restore |
+| 1.3.2 | 554 | Read on a systemd server, simulated write |
+| 1.3.1 | 550 | Schema comparison |
+| 1.3.0 | 541 | Schema comparison |
+| 1.2.6 | 534 | Schema comparison |
+| 1.2.5 | 526 | Schema comparison |
+| 1.2.1 to 1.2.4 | 524 | Schema comparison |
+| 1.1.60 and 1.2.0 | 522 | Schema comparison |
+| Other versions | Read-only | Indicative interpretation against the 1.3.3 schema |
 
-### Confidentialité et fonctionnement hors ligne
+The reference version is [MeshCentral 1.3.3](https://github.com/MeshCentral-org/MeshCentral/releases/tag/1.3.3). It adds to the catalog the iOS screen-sharing timeout at the server and domain level, plus the terminal account policy. The software never upgrades MeshCentral. Schema compatibility does not guarantee the behavior of every agent.
 
-Avec un profil configuré, la vérification des versions est active par défaut au démarrage, avec un cache de 24 heures. Décochez cette option pour limiter les appels aux seules recherches manuelles. Les demandes HTTPS de version vont à api.github.com et le schéma à raw.githubusercontent.com. Aucun profil SSH, nom de serveur administré ou contenu de configuration MeshCentral ne leur est transmis. En cas de panne réseau, les catalogues locaux restent disponibles.
+## Updates
 
-### Publications de l’application
+The **Updates** button is in the left column of GTK and in the Tk server manager. It opens the same tool on every platform.
 
-La version de cette distribution est **2.0.0**. Renseignez l’URL publique du dépôt GitHub dans **Mises à jour** et enregistrez-la. Le bouton **Voir la version GitHub** ouvre la dernière publication stable. Téléchargez et vérifiez la distribution, conservez l’ancienne et installez la nouvelle dans un dossier séparé. Les profils sont conservés dans le dossier utilisateur. Le programme ne télécharge et n’exécute aucun nouveau code automatiquement.
+1. Click **Check for updates**. The software checks stable MeshCentral releases, fetches the official schema and compares the server and domain fields against the bundled reference version.
+2. Review additions, removals and changes. **Enable catalog** adds local support for a newer version for the already-known, unchanged fields only. New options need review and form updates. A schema comparison is no substitute for a test on a staging install.
+3. Refresh each server window. An unknown version stays read-only until its catalog is enabled. No server restart or configuration change is needed to refresh the catalog.
+4. **Restore previous** swaps the catalog selection with its backup. Copies are local in `~/.config/centre-mesh/updates/`. This action changes neither the installed software nor server backups.
 
-Pour distribuer le logiciel, indiquez `propriétaire/dépôt` dans le champ `repository` de `release.json` avant de créer l’archive. Actualisez le champ `version` à chaque publication et créez une GitHub Release stable portant le tag correspondant, par exemple `v2.0.0`. Un dépôt sans publication stable ne suffit pas pour le contrôle de version. Le dépôt de l’application est facultatif pour suivre MeshCentral.
+### Privacy and offline operation
 
-## Architecture et tests
+With a configured profile, version checks are enabled by default at startup with a 24-hour cache. Uncheck this option to restrict calls to manual checks only. HTTPS version requests go to api.github.com and the schema to raw.githubusercontent.com. No SSH profile, administered server name or MeshCentral configuration content is sent. If the network is down, local catalogs remain available.
 
-Consultez le [guide du code source](docs/ARCHITECTURE.md), le [guide des extensions](EXTENSIONS.md) et le [rapport de vérification](docs/VERIFICATIONS.md).
+### Application releases
 
-- portable.py fournit le gestionnaire de profils et le client Tk. client.py centralise le transport et la validation. discovery.py identifie la cible distante.
-- updates.py compare les schémas et conserve les versions activées. update_window.py fournit l’interface de mise à jour.
-- catalogue.py compare les schémas publics et reconstruit versions.json sur demande. Vérifiez les changements avant d’ajouter une version. Aucun téléchargement de schéma au démarrage.
-- app.py construit les formulaires GTK, compare les valeurs et communique par SSH dans un fil séparé.
-- fields.py associe les libellés français aux types du schéma. Pour ajouter un champ, vérifiez sa portée et sa validation puis ajoutez un cas de test.
-- remote.py est exécuté en mémoire. Il vérifie l’empreinte du fichier, conserve les autres clés et remplace le JSON de façon atomique. Si le redémarrage échoue, il tente de restaurer la copie précédente. Une panne SSH impose de vérifier l’état avant de réessayer. Le contrôle HTTP ne garantit pas la reconnexion de chaque agent.
-- tests.py simule le service dans un dossier temporaire. capture.py produit l’image du mode démo.
+This distribution is version **2.0.0**. Enter the public repository URL in **Updates** and save it. The **View GitHub version** button opens the latest stable release. Download and verify the distribution, keep the old one and install the new one in a separate folder. Profiles are kept in the user folder. The program never downloads or runs new code automatically.
+
+To distribute the software, set `owner/repository` in the `repository` field of `release.json` before building the archive. Update the `version` field on every release and create a stable GitHub Release with the matching tag, for example `v2.0.0`. A repository without a stable release is not enough for version control. The application repository is optional for tracking MeshCentral.
+
+## Architecture and tests
+
+See the [source code guide](docs/ARCHITECTURE.md), the [extensions guide](EXTENSIONS.en.md) and the [verification report](docs/VERIFICATIONS.md).
+
+- portable.py provides the profile manager and the Tk client. client.py centralizes transport and validation. discovery.py identifies the remote target.
+- updates.py compares schemas and keeps the enabled versions. update_window.py provides the update interface.
+- catalogue.py compares public schemas and rebuilds versions.json on demand. Review changes before adding a version. No schema is downloaded at startup.
+- app.py builds the GTK forms, compares values and communicates over SSH in a separate thread.
+- fields.py maps French labels to schema types. To add a field, check its scope and validation, then add a test case.
+- remote.py runs in memory. It verifies the file fingerprint, keeps other keys and replaces the JSON atomically. If the restart fails, it tries to restore the previous copy. An SSH failure requires checking the state before retrying. HTTP control does not guarantee every agent reconnects.
+- tests.py simulates the service in a temporary folder. capture.py produces the demo-mode image.
 
 ```sh
 python3 -m unittest discover
@@ -155,8 +153,9 @@ xvfb-run -a /usr/bin/python3 tests.py
 GDK_BACKEND=x11 xvfb-run -a /usr/bin/python3 test_interfaces.py
 ```
 
-## Licences
+## License
 
-Le code original et sa documentation sont sous [licence MIT en français](LICENCE-FR.md). Le [texte original en anglais](LICENSE) fait foi. © 2026 Dominique BAH.
+The original code and documentation are under the [MIT license in French](LICENCE-FR.md). The [original English text](LICENSE) is authoritative. © 2026 Dominique BAH.
 
-Le [schéma MeshCentral 1.3.3](https://github.com/MeshCentral-org/MeshCentral/blob/1.3.3/meshcentral-config-schema.json) est fourni sous [licence Apache 2.0](LICENSE-MeshCentral).
+The [MeshCentral 1.3.3 schema](https://github.com/MeshCentral-org/MeshCentral/blob/1.3.3/meshcentral-config-schema.json) is provided under the [Apache 2.0 license](LICENSE-MeshCentral).
+
