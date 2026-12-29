@@ -154,14 +154,15 @@ GDK_BACKEND=x11 xvfb-run -a /usr/bin/python3 test_interfaces.py
 ```
 
 
-## 📖 The book — « MeshCentral en situations »
+## 📖 The book — « MeshCentral in situations »
 
-A free French ebook by **Dominique BAH**: a guide to the **pré-paramétrages**
+A free ebook by **Dominique BAH**: a guide to the **pré-paramétrages**
 of the Control Center, organized by real-life situations — recover a stolen
 laptop, assist a person with reduced mobility, protect a journalist's sources.
 Written for non-technical readers.
 
-📥 [Download the book (PDF, FR)](livre/Centre-MeshCentral-Livre.pdf)
+- 📥 [Download the book (PDF, English)](livre/Centre-MeshCentral-Book.pdf)
+- 📥 [Télécharger le livre (PDF, français)](livre/Centre-MeshCentral-Livre.pdf)
 
 ## License
 
