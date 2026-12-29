@@ -14,7 +14,7 @@ import zipfile
 
 BASE = Path(__file__).resolve().parent
 FILES = """
-.gitignore languages.py english.json README.en.md EXTENSIONS.en.md docs/START.md docs/DEBUTER.md docs/REFERENCE.en.md docs/english.png README.md CONTRIBUTING.md EXTENSIONS.md LICENSE LICENCE-FR.md LICENSE-MeshCentral
+.gitignore languages.py english.json README.fr.md EXTENSIONS.en.md docs/START.md docs/DEBUTER.md docs/REFERENCE.en.md docs/english.png README.md CONTRIBUTING.md EXTENSIONS.md LICENSE LICENCE-FR.md LICENSE-MeshCentral
 apercu.png icon.svg Windows.cmd macOS.command
 docs/ARCHITECTURE.md docs/VERIFICATIONS.md docs/aide.png docs/catalogue.png docs/connexion.png
 app.py assistance.py capture.py catalogue.py client.py diagnostic.py discovery.py distribution.py
