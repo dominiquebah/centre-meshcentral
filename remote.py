@@ -129,17 +129,32 @@ def write(data):
 
 
 def snapshots():
-    """Ne propose que les sauvegardes locales ordinaires, jamais les liens symboliques."""
+    """Ne propose que les sauvegardes de cette installation (préfixe du chemin).
+
+    Les anciennes copies au nom daté, sans provenance, sont exposées à part
+    par legacy_snapshots() pour ne pas être confondues avec les nôtres quand
+    plusieurs installations partagent le même dossier de sauvegarde.
+    """
     source = hashlib.sha256(str(P).encode()).hexdigest()[:8]
     return sorted(
         (
             p
             for p in B.glob("*.json")
             if not p.is_symlink() and p.is_file()
-            and (
-                p.name.startswith(source + "-")
-                or re.fullmatch(r"[0-9]{8}-[0-9]{6}\.json", p.name)
-            )
+            and p.name.startswith(source + "-")
+        ),
+        reverse=True,
+    )[:20]
+
+
+def legacy_snapshots():
+    """Copies anciennes au nom daté, sans provenance connue."""
+    return sorted(
+        (
+            p
+            for p in B.glob("*.json")
+            if not p.is_symlink() and p.is_file()
+            and re.fullmatch(r"[0-9]{8}-[0-9]{6}\.json", p.name)
         ),
         reverse=True,
     )[:20]
@@ -191,7 +206,7 @@ def healthy():
             return False
     elif subprocess.run(["systemctl", "is-active", "--quiet", NAME]).returncode:
         return False
-    port = docker_port(NAME, PORT) if MODE == "docker" else (CHECK_PORT or PORT)
+    port = docker_port(NAME, CHECK_PORT or PORT) if MODE == "docker" else (CHECK_PORT or PORT)
     return (
         subprocess.run(
             [
@@ -285,8 +300,7 @@ def process(q):
                         parent.pop(section)
             else:
                 o[n] = v
-        if MODE != "docker":
-            CHECK_PORT = c.get("settings", {}).get("port")
+        CHECK_PORT = c.get("settings", {}).get("port")
         signal.signal(signal.SIGHUP, signal.SIG_IGN)
         backup(raw)
         if P.read_bytes() != raw:
@@ -301,8 +315,7 @@ def process(q):
                 return dict(
                     error="Le fichier a changé pendant le redémarrage. Vérifiez le service et la sauvegarde avant toute nouvelle écriture."
                 )
-            if MODE != "docker":
-                CHECK_PORT = json.loads(raw).get("settings", {}).get("port")
+            CHECK_PORT = json.loads(raw).get("settings", {}).get("port")
             write(raw)
             try:
                 if restart():
@@ -328,9 +341,14 @@ def process(q):
             return dict(
                 error="Les réglages relus diffèrent des valeurs demandées. Vérifiez la configuration avant de continuer."
             )
+        old_port = json.loads(raw).get("settings", {}).get("port")
+        new_port = result.get("values", {}).get("s.port")
+        if new_port is not None and new_port != old_port:
+            result = dict(result, new_port=new_port)
         return result
     backups = snapshots()
-    old = next((x for x in backups if x.name == q.get("preview")), None)
+    legacy = legacy_snapshots()
+    old = next((x for x in backups + legacy if x.name == q.get("preview")), None)
     preview = None
     ignored = []
     if q.get("preview"):
@@ -358,6 +376,7 @@ def process(q):
         version=version,
         ok=healthy(),
         history=[x.name for x in backups],
+        legacy=[x.name for x in legacy],
         preview=preview,
         ignored=ignored,
     )
