@@ -18,7 +18,7 @@ Free and open-source (MIT) by [Dominique BAH](https://www.dominiquebah.fr/), a r
 
 [Try the demo](#quick-start) · [Compatibility](#compatibility) · [Source code guide](docs/ARCHITECTURE.md) · [Request support](https://www.dominiquebah.fr/contact.php)
 
-![Demo on Linux — choosing connection rules for a domain](apercu.png)
+![Demo on Linux — choosing connection rules for a domain](docs/en/apercu.png)
 
 ## What it does
 
@@ -43,7 +43,7 @@ I am **Dominique BAH**. I offer remote assistance to review your installation, p
 | Website & quotes | [www.dominiquebah.fr](https://www.dominiquebah.fr/) · [Contact form](https://www.dominiquebah.fr/contact.php) |
 | Address | Dominique BAH, sole proprietor · 55 avenue Jean Jaurès, 01000 Bourg-en-Bresse, France |
 
-[See the in-app help](docs/aide.png) · [Contribute](CONTRIBUTING.md)
+[See the in-app help](docs/en/aide.png) · [Contribute](CONTRIBUTING.md)
 
 ## Quick start
 
@@ -61,9 +61,9 @@ Follow the [step-by-step guide](docs/START.md) for your first session.
 <details>
 <summary>View the connection manager and the catalog</summary>
 
-![Create a server profile](docs/connexion.png)
+![Create a server profile](docs/en/connexion.png)
 
-![Browse settings and export a selection](docs/catalogue.png)
+![Browse settings and export a selection](docs/en/catalogue.png)
 
 </details>
 
