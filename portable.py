@@ -632,13 +632,18 @@ class Console:
                 except ValueError:
                     return messagebox.showerror(title, tr("Nombre attendu"), parent=win)
             if m.get("union") and isinstance(value, str):
-                if value[:1] in ("[", "{"):
+                affiche = (
+                    ""
+                    if v is None or secret
+                    else (json.dumps(v) if isinstance(v, (list, dict, bool)) else str(v))
+                )
+                if value == affiche:
+                    value = v
+                elif value[:1] in ("[", "{"):
                     try:
                         value = json.loads(value)
                     except (ValueError, TypeError):
                         pass
-                elif value.strip().lower() in ("true", "false"):
-                    value = value.strip().lower() == "true"
             if same(value, old):
                 self.pending.pop(k, None)
             elif self.allowed(k, value):
