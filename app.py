@@ -284,6 +284,7 @@ class Window(G.ApplicationWindow):
         self.cards = {}
         self.values = {}
         self.typed = {}
+        self.type_choice = {}
         self.pending = {}
         self.busy = False
         self.data = {}
@@ -318,7 +319,18 @@ class Window(G.ApplicationWindow):
                     w.set_tooltip_text(tr("Lecture seule · chemin ou service existant"))
                 elif m.get("secret"):
                     w.set_visibility(False)
-            r.add(w)
+            if m.get("union") and not m.get("secret"):
+                kind_box = G.ComboBoxText()
+                for kind in (m.get("union_kinds") or []):
+                    kind_box.append(kind, client.type_label(kind))
+                self.type_choice[k] = kind_box
+                kind_box.connect("changed", lambda w, k=k: self.change(k))
+                holder = box(True, 4)
+                holder.pack_start(kind_box, False, False, 0)
+                holder.pack_start(w, True, True, 0)
+                r.add(holder)
+            else:
+                r.add(w)
             self.widgets[k] = (w, sub)
             try:
                 w.get_accessible().set_name(l)
@@ -600,6 +612,13 @@ class Window(G.ApplicationWindow):
                     "Configuration relue sur le serveur. Les agents peuvent mettre quelques instants à se reconnecter."
                 ),
             )
+        if d.get("new_port") is not None:
+            self.dialog(
+                tr("Port modifié"),
+                tr("Le port du serveur est désormais ")
+                + str(d["new_port"])
+                + tr(". Mettez à jour le profil avant la prochaine connexion."),
+            )
 
     # Remplit les champs sans déclencher de modifications parasites.
     def fill(self, values):
@@ -623,6 +642,10 @@ class Window(G.ApplicationWindow):
                     w.set_tooltip_text(tr("Valeur non modifiable dans cette vue."))
             else:
                 self.typed[k] = v
+                if m.get("union"):
+                    kind_box = self.type_choice.get(k)
+                    if kind_box is not None:
+                        kind_box.set_active_id(client.kind_of(v))
                 w.set_text("" if v is None or m.get("secret") else (json.dumps(v) if isinstance(v, (list, dict, bool)) else str(v)))
             sub.set_text(
                 (tr("Serveur") if k.startswith("s.") else tr("Domaine"))
@@ -675,19 +698,9 @@ class Window(G.ApplicationWindow):
                 elif low in ("false", "0", "no", "off"):
                     v = False
             if m.get("union") and isinstance(v, str):
-                stored = self.typed.get(k)
-                affiche = (
-                    ""
-                    if stored is None or m.get("secret")
-                    else (json.dumps(stored) if isinstance(stored, (list, dict, bool)) else str(stored))
-                )
-                if v == affiche:
-                    v = stored
-                elif v[:1] in ("[", "{"):
-                    try:
-                        v = json.loads(v)
-                    except (ValueError, TypeError):
-                        pass
+                kind_box = self.type_choice.get(k)
+                kind = kind_box.get_active_id() if kind_box is not None else None
+                v = client.coerce_union(v, kind)
         # Une valeur vide déjà présente ne doit pas produire une suppression
         # simplement parce qu’un formulaire vient d’être ouvert.
         card = self.cards[k].get_style_context()
@@ -699,7 +712,14 @@ class Window(G.ApplicationWindow):
             card.add_class("changed")
             self.pending[k] = v
             self.widgets[k][1].set_text(
-                self.sub_base.get(k, "") + "  •  " + tr("modifié")
+                self.sub_base.get(k, "")
+                + "  •  "
+                + tr("modifié")
+                + (
+                    ("  ·  " + client.type_label(client.kind_of(v)))
+                    if m.get("union")
+                    else ""
+                )
             )
         self.update()
 
@@ -746,7 +766,9 @@ class Window(G.ApplicationWindow):
         d.add_button(tr("Prévisualiser"), 1)
         c = G.ComboBoxText()
         for x in self.data["history"]:
-            c.append_text(x)
+            c.append(x, x)
+        for x in self.data.get("legacy", []):
+            c.append(x, tr("Copie ancienne d'origine inconnue · ") + x)
         c.set_active(0)
         hint = label(
             tr("Recharger les réglages modifiables uniquement · heure du serveur")
@@ -756,7 +778,7 @@ class Window(G.ApplicationWindow):
         d.get_content_area().add(c)
         d.show_all()
         ok = d.run()
-        x = c.get_active_text()
+        x = c.get_active_id()
         d.destroy()
         if ok == 1:
             self.fetch(preview=x)
