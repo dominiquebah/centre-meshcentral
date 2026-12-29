@@ -1,6 +1,6 @@
 # Première utilisation, pas à pas
 
-[English](START.md) · [Accueil](../README.md)
+[English](START.md) · [Accueil](../README.fr.md)
 
 Le Centre est une télécommande pour les réglages de MeshCentral. Vous l’installez sur votre ordinateur. Pour apprendre, vous n’avez besoin ni d’un serveur ni d’un compte. Pour travailler ensuite sur une vraie installation, il faut que MeshCentral soit déjà installé et que vous ayez le droit de l’administrer.
 
