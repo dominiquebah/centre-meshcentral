@@ -95,17 +95,25 @@ def download(url):
 
 
 def latest(repo):
-    """Retourne le tag de la dernière publication stable."""
-    result = json.loads(
+    """Retourne le tag de la dernière publication stable (ignore les versions non logicielles)."""
+    releases = json.loads(
         download(
-            "https://api.github.com/repos/" + repository(repo) + "/releases/latest"
+            "https://api.github.com/repos/" + repository(repo) + "/releases?per_page=100"
         )
     )
-    tag = result["tag_name"]
-    version(tag)
-    if result.get("prerelease") or result.get("draft"):
-        raise ValueError(tr("Version non stable."))
-    return tag
+    best = None
+    for release in releases:
+        if release.get("prerelease") or release.get("draft"):
+            continue
+        try:
+            v = version(release["tag_name"])
+        except ValueError:
+            continue
+        if best is None or v > best[0]:
+            best = (v, release["tag_name"])
+    if best is None:
+        raise ValueError(tr("Aucune version stable trouvée."))
+    return best[1]
 
 
 def flatten(doc):
