@@ -1,6 +1,6 @@
 # Your first session
 
-[Français](DEBUTER.md) · [Home](../README.en.md)
+[Français](DEBUTER.md) · [Home](../README.md)
 
 Install the Control Center on your computer. You can try it without an account or a server. To manage real settings later, you need an existing MeshCentral installation and permission to administer it.
 
