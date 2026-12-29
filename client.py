@@ -326,20 +326,65 @@ def matches(query, *parts):
 
 
 def same(v, old):
-    """Compare une saisie typée à une valeur lue, en tolérant les types mixtes.
+    """Compare une saisie typée à une valeur lue, par type JSON.
 
-    Les unions de types du schéma (ex. « boolean|string ») sont affichées comme
-    du texte : une valeur booléenne lue est donc comparée à sa représentation.
-    Un booléen n'est jamais confondu avec un nombre (True != 1).
+    Un booléen n'est jamais confondu avec une chaîne ni avec un nombre :
+    False != "false" et True != 1. Seuls les nombres entiers et décimaux
+    se comparent entre eux (1 == 1.0).
     """
     if old == "" and v is None:
         return True
     if v is None or old is None:
         return v is None and old is None
-    if isinstance(v, bool) and isinstance(old, bool):
-        return v == old
     if isinstance(v, bool) or isinstance(old, bool):
-        return str(v) == str(old)
+        return type(v) is bool and type(old) is bool and v == old
     if isinstance(v, (int, float)) and isinstance(old, (int, float)):
         return v == old
-    return str(v) == str(old)
+    return type(v) is type(old) and v == old
+
+
+def kind_of(v):
+    """Type JSON d'une valeur, pour le choix d'une union."""
+    if isinstance(v, bool):
+        return "boolean"
+    if isinstance(v, (list, dict)):
+        return "array"
+    if isinstance(v, (int, float)):
+        return "number"
+    return "string"
+
+
+def type_label(kind):
+    """Libellé lisible d'un type d'union."""
+    return tr(
+        {
+            "boolean": "Booléen",
+            "string": "Texte",
+            "array": "Tableau",
+            "number": "Nombre",
+            "integer": "Entier",
+        }.get(kind, kind)
+    )
+
+
+def coerce_union(text, kind):
+    """Convertit une saisie texte selon le type d'union choisi.
+
+    Une saisie non conforme au type reste une chaîne : client.check la refuse
+    ensuite au lieu de deviner un type.
+    """
+    if text is None:
+        return None
+    if kind == "boolean":
+        low = str(text).strip().lower()
+        if low in ("true", "1", "yes", "on"):
+            return True
+        if low in ("false", "0", "no", "off"):
+            return False
+        return text
+    if kind == "array":
+        try:
+            return json.loads(text)
+        except (ValueError, TypeError):
+            return text
+    return text
