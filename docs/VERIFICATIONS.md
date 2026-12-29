@@ -9,7 +9,7 @@ Essais réalisés le 28 décembre 2026. Le tableau distingue les essais d’int�
 
 | Périmètre | Essai et résultat |
 | --- | --- |
-| MeshCentral 1.3.3, Docker local | Lecture des 558 champs proposés. Modification du mode d’affichage, de la limite des postes, du bouton de retour en haut, de la compression HTTP, du délai iOS et du signal périodique agent. Redémarrage, relecture des six valeurs, aperçu de la première sauvegarde puis restauration. Les valeurs gérées ont retrouvé leur état initial et le contrôle HTTP a réussi. |
+| MeshCentral 1.3.3, Docker local | Lecture des 557 champs proposés. Modification du mode d’affichage, de la limite des postes, du bouton de retour en haut, de la compression HTTP, du délai iOS et du signal périodique agent. Redémarrage, relecture des six valeurs, aperçu de la première sauvegarde puis restauration. Les valeurs gérées ont retrouvé leur état initial et le contrôle HTTP a réussi. |
 | Transport du laboratoire | Le test Docker a remplacé la session SSH par un lancement Python local de la même commande avec le même flux JSON. Le conteneur utilisait un port publié sur 127.0.0.1. |
 | MeshCentral 1.3.2, systemd | Lecture SSH réelle lors de la validation antérieure. Les écritures et les défauts de redémarrage sont simulés sur fichiers temporaires. |
 | Autres versions du tableau | Comparaison des propriétés avec les schémas publics de référence. Aucun essai exhaustif des agents sur chaque version. |
