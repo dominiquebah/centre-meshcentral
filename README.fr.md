@@ -155,6 +155,16 @@ xvfb-run -a /usr/bin/python3 tests.py
 GDK_BACKEND=x11 xvfb-run -a /usr/bin/python3 test_interfaces.py
 ```
 
+## 📖 Le livre — « MeshCentral en situations »
+
+Un livre gratuit de **Dominique BAH** : un guide des **pré-paramétrages** du
+Centre de contrôle, organisé par situations réelles — récupérer un portable
+volé, assister une personne à mobilité réduite, protéger les sources d'un
+journaliste. Écrit pour les non-informaticiens.
+
+- 📥 [Télécharger le livre (PDF, anglais)](livre/Centre-MeshCentral-Book.pdf)
+- 📥 [Télécharger le livre (PDF, français)](livre/Centre-MeshCentral-Livre.pdf)
+
 ## Licences
 
 Le code original et sa documentation sont sous [licence MIT en français](LICENCE-FR.md). Le [texte original en anglais](LICENSE) fait foi. © 2026 Dominique BAH.
