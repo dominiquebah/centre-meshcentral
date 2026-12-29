@@ -283,6 +283,7 @@ class Window(G.ApplicationWindow):
         self.sub_base = {}
         self.cards = {}
         self.values = {}
+        self.typed = {}
         self.pending = {}
         self.busy = False
         self.data = {}
@@ -621,6 +622,7 @@ class Window(G.ApplicationWindow):
                     w.set_sensitive(False)
                     w.set_tooltip_text(tr("Valeur non modifiable dans cette vue."))
             else:
+                self.typed[k] = v
                 w.set_text("" if v is None or m.get("secret") else (json.dumps(v) if isinstance(v, (list, dict, bool)) else str(v)))
             sub.set_text(
                 (tr("Serveur") if k.startswith("s.") else tr("Domaine"))
@@ -673,13 +675,19 @@ class Window(G.ApplicationWindow):
                 elif low in ("false", "0", "no", "off"):
                     v = False
             if m.get("union") and isinstance(v, str):
-                if v[:1] in ("[", "{"):
+                stored = self.typed.get(k)
+                affiche = (
+                    ""
+                    if stored is None or m.get("secret")
+                    else (json.dumps(stored) if isinstance(stored, (list, dict, bool)) else str(stored))
+                )
+                if v == affiche:
+                    v = stored
+                elif v[:1] in ("[", "{"):
                     try:
                         v = json.loads(v)
                     except (ValueError, TypeError):
                         pass
-                elif v.strip().lower() in ("true", "false"):
-                    v = v.strip().lower() == "true"
         # Une valeur vide déjà présente ne doit pas produire une suppression
         # simplement parce qu’un formulaire vient d’être ouvert.
         card = self.cards[k].get_style_context()
