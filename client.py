@@ -255,7 +255,17 @@ def check(values, pending, partial=False):
             continue
         if m["type"] == "string":
             if m.get("union"):
-                if not isinstance(v, (str, list, dict, bool, type(None))):
+                kinds = m.get("union_kinds") or []
+                if v is None:
+                    pass
+                elif isinstance(v, str) and "string" in kinds:
+                    pass
+                elif isinstance(v, list) and "array" in kinds:
+                    if any(not isinstance(x, str) for x in v):
+                        raise ValueError(label)
+                elif isinstance(v, bool) and "boolean" in kinds:
+                    pass
+                else:
                     raise ValueError(label)
             elif not isinstance(v, str) or "\x00" in v:
                 raise ValueError(label)
