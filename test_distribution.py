@@ -76,7 +76,8 @@ class Profil(unittest.TestCase):
 
     def test_reponse_incomplete(self):
         resultat = dict(values={}, version="1.3.2", available=[], hash="abc",
-                        ok=True, known=True, history=[], detail={}, preview=None)
+                        ok=True, known=True, history=[], detail={}, preview=None,
+                        ignored=[])
 
         def lire(obj):
             retour = subprocess.CompletedProcess([], 0, json.dumps(obj).encode())
@@ -200,3 +201,55 @@ class Copies(unittest.TestCase):
                 remote.main(self.q)
             self.assertEqual(remote.P.read_bytes(), raw)
             self.assertFalse(remote.B.exists())
+
+    def test_section_booleenne_refusee(self):
+        """Un enfant de section booléenne est indisponible et non inscriptible."""
+        remote.P.write_text(json.dumps({
+            "settings": {"autoBackup": False, "agentPong": 60},
+            "domains": {"agence": {}},
+        }))
+        q = dict(keys=["s.autoBackup.backupHour", "s.agentPong"])
+        d = remote.main(q)
+        self.assertNotIn("s.autoBackup.backupHour", d["available"])
+        self.assertEqual(d["values"].get("s.agentPong"), 60)
+        with self.assertRaises(ValueError):
+            remote.main(dict(q, hash=d["hash"], changes={"s.autoBackup.backupHour": 3}))
+        self.assertEqual(
+            json.loads(remote.P.read_text())["settings"],
+            {"autoBackup": False, "agentPong": 60},
+        )
+
+    def test_preview_parametres_incompatibles(self):
+        """La prévisualisation écarte les enfants de sections désormais booléennes."""
+        remote.P.write_text(json.dumps({
+            "settings": {"autoBackup": False, "agentPong": 60},
+            "domains": {"agence": {}},
+        }))
+        q = dict(keys=["s.autoBackup.backupHour", "s.agentPong"])
+        remote.B.mkdir(parents=True, exist_ok=True)
+        copie = remote.B / "20261229-000001.json"
+        copie.write_text(json.dumps({
+            "settings": {"autoBackup": {"backupHour": 3}, "agentPong": 80},
+            "domains": {"agence": {}},
+        }))
+        result = remote.main(dict(q, preview=copie.name))
+        self.assertEqual(result["preview"], {"s.agentPong": 80})
+        self.assertIn("s.autoBackup.backupHour", result["ignored"])
+
+    def test_preview_champ_exclu_version(self):
+        """Un champ exclu par la version actuelle est signalé dans ignored."""
+        remote.P.write_text(json.dumps({
+            "settings": {"agentPong": 60},
+            "domains": {"agence": {}},
+        }))
+        q = dict(keys=["s.agentPong"])
+        remote.B.mkdir(parents=True, exist_ok=True)
+        copie = remote.B / "20261229-000002.json"
+        copie.write_text(json.dumps({
+            "settings": {"agentPong": 80},
+            "domains": {"agence": {}},
+        }))
+        with patch.object(remote, "CAT", {"1.3.2": {"exclude": ["s.agentPong"]}}):
+            result = remote.main(dict(q, preview=copie.name))
+            self.assertEqual(result["preview"], {})
+            self.assertIn("s.agentPong", result["ignored"])

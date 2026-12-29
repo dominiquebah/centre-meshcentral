@@ -8,6 +8,8 @@ pouvoir comparer les versions sans dépendre des extensions personnelles.
 """
 
 import json
+import re
+from collections import Counter
 from languages import tr
 from pathlib import Path
 
@@ -209,6 +211,133 @@ for package in packages:
                 modules.OPTIONS[code],
                 modules.metadata(roots, code),
             )
+
+# --- Génération automatique : toutes les options scalaires du schéma ---
+# Le catalogue manuel ci-dessus couvre les réglages les plus courants avec des
+# libellés français. Ce bloc ajoute toutes les autres propriétés scalaires du
+# schéma officiel pour rendre la quasi-totalité des paramètres éditables.
+# Les structures (tableaux, objets libres, clés dynamiques) restent hors
+# formulaire : elles n'ont pas de rendu linéaire fiable. Les unions de types
+# sont proposées en texte libre et les valeurs sensibles sont masquées.
+
+_SECRET_WORDS = (
+    "password", "pass", "secret", "token", "accesskey", "sessionkey", "psk",
+    "cert", "credentials", "privatekey", "publickey", "encrypt", "decrypt",
+)
+
+
+# Sigles et noms de produits pour des rubriques et libellés lisibles.
+_ACRONYMS = {
+    "sql": "SQL", "db": "DB", "mysql": "MySQL", "mariadb": "MariaDB",
+    "postgres": "PostgreSQL", "sqlite": "SQLite", "sqlite3": "SQLite",
+    "smtp": "SMTP", "ldap": "LDAP", "oidc": "OIDC", "saml": "SAML",
+    "pwa": "PWA", "amt": "AMT", "2fa": "2FA", "webrtc": "WebRTC",
+    "sftp": "SFTP", "tls": "TLS", "s3": "S3", "webdav": "WebDAV",
+    "yubikey": "YubiKey", "acebase": "AceBase", "crowdsec": "CrowdSec",
+    "ip": "IP", "dns": "DNS", "api": "API", "ssh": "SSH",
+    "http": "HTTP", "https": "HTTPS", "wss": "WSS", "url": "URL",
+    "json": "JSON", "jwt": "JWT", "azure": "Azure", "google": "Google",
+    "github": "GitHub", "twitter": "Twitter", "jumpcloud": "JumpCloud",
+    "sendgrid": "SendGrid",
+}
+
+_GROUP_LABELS = {
+    "mySQL": "MySQL", "mariaDB": "MariaDB", "postgres": "PostgreSQL",
+    "sqlite3": "SQLite", "duo2factor": "Duo 2FA",
+}
+
+
+def _humanize(name):
+    """Transforme un identifiant camelCase/snake_case en libellé lisible."""
+    s = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name)
+    s = re.sub(r"[_\-]+", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if not s:
+        return s
+    words = [_ACRONYMS.get(w.lower(), w) for w in s.split()]
+    return words[0][:1].upper() + words[0][1:] + (
+        " " + " ".join(words[1:]) if len(words) > 1 else ""
+    )
+
+
+def _scalar_leaves(node, prefix):
+    """Feuilles scalaires éditables : (chemin, meta brute, type d'édition).
+
+    Les clés contenant un point (ex. « 802.1x ») ne sont pas adressables par le
+    séparateur de chemin et restent hors formulaire.
+    """
+    result = []
+    for key, value in node.get("properties", {}).items():
+        if "." in key:
+            continue
+        path = prefix + "." + key
+        if isinstance(value.get("properties"), dict):
+            result.extend(_scalar_leaves(value, path))
+            continue
+        kind = value.get("type")
+        if isinstance(kind, list):
+            # Une union n'est éditable en texte que si « string » y figure.
+            # Les autres (booléen|nombre, tableau…) n'ont pas de forme sûre.
+            if "string" in kind:
+                result.append((path, value, "string"))
+        elif kind in ("boolean", "integer", "number", "string"):
+            result.append((path, value, kind))
+    return result
+
+
+def all_scalars():
+    """Liste complète des feuilles scalaires de serveur et de domaine."""
+    result = []
+    for prefix, node in (("s", roots["s"]), ("d", roots["d"])):
+        result.extend(_scalar_leaves(node, prefix))
+    return result
+
+
+def _group_for(path, counts):
+    """Rubrique déduite du chemin, sans concurrencer les rubriques manuelles.
+
+    Les options d'authentification sont subdivisées par fournisseur et les
+    rubriques trop petites sont regroupées, pour une barre latérale lisible.
+    """
+    segments = path.split(".")[1:]
+    if len(segments) == 1:
+        return "Serveur" if path.startswith("s.") else "Domaine"
+    first = segments[0]
+    if first == "authStrategies" and len(segments) >= 2:
+        return "Auth · " + _humanize(segments[1])
+    if counts.get(first, 0) < 4:
+        return "Réglages avancés"
+    return _GROUP_LABELS.get(first, _humanize(first))
+
+
+def _is_secret(path):
+    """Un champ dont le nom indique une donnée confidentielle est masqué."""
+    low = path.lower()
+    return any(word in low for word in _SECRET_WORDS)
+
+
+generated_fields = set()
+_segment_counts = Counter(
+    path.split(".")[1] for path, _, _ in all_scalars() if path.count(".") >= 2
+)
+_rows = []
+for path, meta, kind in all_scalars():
+    if path in fields:
+        continue
+    m = dict(meta)
+    m["type"] = kind
+    if kind == "string" and _is_secret(path):
+        m["secret"] = True
+    _rows.append((_group_for(path, _segment_counts), path, m))
+    name = path.split(".")[-1]
+    if name not in choices and isinstance(meta.get("enum"), list) and meta["enum"]:
+        choices[name] = {v: str(v) for v in meta["enum"] if v is not None}
+
+# Les rubriques générées sont triées pour une navigation claire, après les
+# rubriques manuelles et les extensions.
+for group, path, m in sorted(_rows, key=lambda r: (r[0], r[1])):
+    fields[path] = (tr(group), tr(_humanize(path.split(".")[-1])), m)
+    generated_fields.add(path)
 
 # Les identifiants des listes restent inchangés, seuls les libellés sont localisés.
 choices = {

@@ -72,6 +72,13 @@ def showval(v):
     return str(v)
 
 
+def masked(k, v):
+    """Présente une valeur sans jamais révéler un secret."""
+    if v is not None and fields[k][2].get("secret"):
+        return "••••"
+    return showval(v)
+
+
 tips = {
     tr("Présence et accord"): tr(
         "Ces règles ajoutent des protections pour tout le domaine. Les groupes et les utilisateurs peuvent aussi imposer leurs propres règles."
@@ -131,9 +138,9 @@ class Window(G.ApplicationWindow):
         window {background:#f2f5fa;color:#193552} headerbar label {color:white} headerbar {background:#102541} dialog label {color:#193552} dialog button label {color:white} .side {background:#102541;padding:20px 14px}
         .side label {color:#dae6fa} .side button {background:none;border:none;box-shadow:none;padding:7px 10px;text-shadow:none}
         .side button:hover,.side .active {background:#245080;border-radius:8px}
-        .side .brand {color:#58ead3;font-weight:bold;font-size:19px}
-        .title {color:#102541;font-size:24px;font-weight:bold}
-        .body {color:#193552;font-weight:600} .note {color:#536982;font-size:12px}
+        .side .brand {color:#58ead3;font-weight:bold;font-size:1.19em}
+        .title {color:#102541;font-size:1.5em;font-weight:bold}
+        .body {color:#193552;font-weight:600} .note {color:#536982;font-size:0.75em}
         .side .active label {color:#80f4df;font-weight:bold}
         .card.changed {background:#e2f7f1;border:1px solid #00776b}
         .card {background:white;border:1px solid #dfe7ef;border-radius:10px;padding:13px}
@@ -173,6 +180,10 @@ class Window(G.ApplicationWindow):
         close_menu.get_child().get_style_context().add_class("brand")
         side.add(close_menu)
         side.add(label(tr("CENTRE DE CONTRÔLE\n"), "note"))
+        self.language_button = button(
+            "FR   /   EN    ·    " + languages.SWITCH, self.switch_language
+        )
+        side.add(self.language_button)
         navigation = box(True, 3)
         side.pack_start(navigation, True, True, 0)
         self.nav = {}
@@ -194,10 +205,6 @@ class Window(G.ApplicationWindow):
             )
         )
         side.add(upgrade)
-        self.language_button = button(
-            "FR   /   EN    ·    " + languages.SWITCH, self.switch_language
-        )
-        side.add(self.language_button)
         side.add(
             button(
                 tr("Aide et contact"),
@@ -273,6 +280,7 @@ class Window(G.ApplicationWindow):
         rows.add(self.title)
         rows.add(self.tip)
         self.widgets = {}
+        self.sub_base = {}
         self.cards = {}
         self.values = {}
         self.pending = {}
@@ -288,6 +296,9 @@ class Window(G.ApplicationWindow):
             a.set_max_width_chars(40)
             left.add(a)
             sub = label(k[2:], "note")
+            sub.set_line_wrap(False)
+            sub.set_max_width_chars(40)
+            sub.set_ellipsize(Pango.EllipsizeMode.END)
             left.add(sub)
             r.set_tooltip_text(l + " · " + k[2:])
             name = k.split(".")[-1]
@@ -304,8 +315,15 @@ class Window(G.ApplicationWindow):
                 if name in ["companyName", "serviceName"]:
                     w.set_editable(False)
                     w.set_tooltip_text(tr("Lecture seule · chemin ou service existant"))
+                elif m.get("secret"):
+                    w.set_visibility(False)
             r.add(w)
             self.widgets[k] = (w, sub)
+            try:
+                w.get_accessible().set_name(l)
+                w.get_accessible().set_description(g + " · " + k[2:])
+            except Exception:
+                pass
             w.connect("changed", lambda w, k=k: self.change(k))
         bottom = box()
         self.bottom = bottom
@@ -322,8 +340,9 @@ class Window(G.ApplicationWindow):
         self.connect("delete-event", self.closing)
         self.geometry_idle = None
         self.connect("size-allocate", self.layout)
-        self.show_all()
         self.adapt(*self.get_default_size())
+        self.show_all()
+        self.resize(*self.get_default_size())
         self.navigate(next(iter(self.nav)))
         self.fetch()
 
@@ -356,7 +375,7 @@ class Window(G.ApplicationWindow):
             self.sidebar.set_visible(not compact)
             self.menu_button.set_visible(compact)
             self.content.show()
-        stack = width < 760 * self.unit
+        stack = width < 880 * self.unit
         if self.stack != stack:
             self.stack = stack
             direction = G.Orientation.VERTICAL if stack else G.Orientation.HORIZONTAL
@@ -389,7 +408,10 @@ class Window(G.ApplicationWindow):
             )
         except OSError as exc:
             return self.dialog(tr("Erreur"), str(exc))
+        application = self.get_application()
         self.destroy()
+        if application is not None:
+            application.quit()
 
     def shortcut(self, window, event):
         """Ctrl+F cible la recherche, Échap rétablit la rubrique en cours."""
@@ -397,6 +419,8 @@ class Window(G.ApplicationWindow):
             Gdk.KEY_f,
             Gdk.KEY_F,
         ):
+            if self.compact and self.sidebar.get_visible():
+                self.toggle_menu()
             self.search.grab_focus()
             self.search.select_region(0, -1)
             return True
@@ -444,7 +468,7 @@ class Window(G.ApplicationWindow):
         self.tip.set_text(
             tr("Recherche dans les réglages du serveur et du domaine.")
             if q
-            else tips[self.group]
+            else tips.get(self.group, "")
         )
         if n == 0:
             self.tip.set_text(
@@ -561,6 +585,13 @@ class Window(G.ApplicationWindow):
             + (tr(" · Lecture seule") if not d.get("known", True) else "")
         )
         self.fill(d["preview"] if d["preview"] is not None else self.values)
+        if d.get("ignored"):
+            self.dialog(
+                tr("Paramètres ignorés"),
+                tr(
+                    "Certains paramètres de la sauvegarde sont incompatibles avec la configuration actuelle et ont été ignorés."
+                ),
+            )
         if "changes" in args:
             self.dialog(
                 tr("Service redémarré et vérifié"),
@@ -575,26 +606,22 @@ class Window(G.ApplicationWindow):
         self.loading = True
         self.pending = {}
         for k, (w, sub) in self.widgets.items():
+            if k not in self.data.get("available", fields):
+                continue
             v = values.get(k)
             old = self.values.get(k)
-            if "autoAccept" in k and v is not False:
-                v = old
-            if "userConsentFlags" in k and v != True:
-                v = old
+            m = fields[k][2]
             if k.endswith(("companyName", "serviceName")):
                 v = old
             if isinstance(w, G.ComboBoxText):
-                if "autoAccept" in k or "userConsentFlags" in k:
-                    w.remove_all()
-                    if old is None:
-                        w.append("null", tr("Par défaut"))
-                    for x in [True, False]:
-                        if x == old or x == ("userConsentFlags" in k):
-                            w.append(json.dumps(x), showval(x))
+                w.set_sensitive(True)
                 w.set_active_id(json.dumps(v))
-                w.set_sensitive(not ("autoAccept" in k and old != True))
+                if w.get_active_id() != json.dumps(v):
+                    w.set_active_id("null")
+                    w.set_sensitive(False)
+                    w.set_tooltip_text(tr("Valeur non modifiable dans cette vue."))
             else:
-                w.set_text("" if v is None else str(v))
+                w.set_text("" if v is None or m.get("secret") else str(v))
             sub.set_text(
                 (tr("Serveur") if k.startswith("s.") else tr("Domaine"))
                 + " · "
@@ -605,6 +632,7 @@ class Window(G.ApplicationWindow):
                     else ""
                 )
             )
+            self.sub_base[k] = sub.get_text()
         self.loading = False
         for k in fields:
             self.change(k)
@@ -615,29 +643,42 @@ class Window(G.ApplicationWindow):
         """Convertit le champ modifié et recalcule son écart à la valeur lue."""
         if getattr(self, "loading", True):
             return
+        if k not in self.data.get("available", fields):
+            return
         w, sub = self.widgets[k]
+        if not w.get_sensitive():
+            return
         m = fields[k][2]
         old = self.values.get(k)
         if isinstance(w, G.ComboBoxText):
             v = json.loads(w.get_active_id()) if w.get_active_id() else old
-            if ("autoAccept" in k and v not in (False, old)) or (
-                "userConsentFlags" in k and v not in (True, old)
-            ):
-                w.set_active_id(json.dumps(old))
-                return
         else:
             v = w.get_text() or None
+            if m.get("secret") and v is None:
+                self.cards[k].get_style_context().remove_class("changed")
+                self.pending.pop(k, None)
+                self.update()
+                return
             if v and m["type"] == "integer" and re.fullmatch("[0-9]{1,10}", v):
                 v = int(v)
+            elif v and m["type"] == "number":
+                try:
+                    v = float(v)
+                except ValueError:
+                    pass
         # Une valeur vide déjà présente ne doit pas produire une suppression
         # simplement parce qu’un formulaire vient d’être ouvert.
         card = self.cards[k].get_style_context()
-        if v == old or (old == "" and v is None):
+        if client.same(v, old):
             card.remove_class("changed")
             self.pending.pop(k, None)
+            self.widgets[k][1].set_text(self.sub_base.get(k, ""))
         else:
             card.add_class("changed")
             self.pending[k] = v
+            self.widgets[k][1].set_text(
+                self.sub_base.get(k, "") + "  •  " + tr("modifié")
+            )
         self.update()
 
     # Désactive les actions incompatibles avec une opération en cours.
@@ -707,7 +748,7 @@ class Window(G.ApplicationWindow):
             return self.dialog(tr("Réglage à vérifier"), str(exc))
         if demo:
             lines = [
-                fields[k][1] + " · " + showval(self.values.get(k)) + " → " + showval(v)
+                fields[k][1] + " · " + masked(k, self.values.get(k)) + " → " + masked(k, v)
                 for k, v in self.pending.items()
             ]
             return self.dialog(
@@ -719,7 +760,7 @@ class Window(G.ApplicationWindow):
             "La sauvegarde puis le redémarrage interrompront les sessions en cours.\n"
         )
         for k, v in self.pending.items():
-            msg += f"\n{fields[k][0]} · {fields[k][1]}\n{showval(self.values.get(k))} → {showval(v)}\n"
+            msg += f"\n{fields[k][0]} · {fields[k][1]}\n{masked(k, self.values.get(k))} → {masked(k, v)}\n"
         if self.dialog(
             tr("Appliquer sur le serveur de production ?"),
             msg,

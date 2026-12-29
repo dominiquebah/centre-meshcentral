@@ -44,7 +44,7 @@ Je suis **Dominique BAH**. Je propose une intervention à distance pour vérifie
 
 **Catalogue et extensions** permet de parcourir le schéma officiel 1.3.3 hors ligne et d’exporter les résultats filtrés en CSV. Il recense 807 propriétés nommées et 59 entrées de structure, dont les éléments de tableaux, les modèles dynamiques et les motifs. Une propriété partagée par plusieurs domaines est décrite une seule fois. Cette vue n’affiche aucune valeur du serveur.
 
-Les cinq extensions intégrées ajoutent 27 champs pour l’apparence, le parc, les performances web, les limites et les sessions. Les 98 champs de référence comprennent 80 champs ordinaires, 16 à modification encadrée et 2 en lecture seule. La mention **Référence** indique une entrée documentaire. **Disponible** désigne une option de module inactive. Les rubriques supplémentaires sont accessibles en faisant défiler la colonne de gauche.
+Les cinq extensions intégrées ajoutent 27 champs pour l’apparence, le parc, les performances web, les limites et les sessions. Les formulaires proposent 558 champs de référence : 98 aux libellés français précis (dont 2 en lecture seule) et 460 générés automatiquement depuis le schéma officiel. Les valeurs confidentielles (mots de passe, clés, certificats) sont masquées à la saisie. La mention **Référence** indique une entrée documentaire. **Disponible** désigne une option de module inactive. Les rubriques supplémentaires sont accessibles en faisant défiler la colonne de gauche.
 
 Consultez le [guide des extensions](EXTENSIONS.md) pour essayer le module personnel fourni. Le tableau suivant suppose les cinq extensions intégrées actives et aucune extension personnelle. Le dernier essai sous Docker a porté sur six changements, dont quatre champs des extensions. La totalité des combinaisons possibles n’a pas été testée.
 
@@ -52,10 +52,14 @@ Consultez le [guide des extensions](EXTENSIONS.md) pour essayer le module person
 
 | MeshCentral | Champs proposés | Vérifications |
 | --- | ---: | --- |
-| 1.3.3 | 98 | Serveur réel sous Docker en laboratoire, six changements, redémarrage, relecture et restauration |
-| 1.3.2 | 94 | Lecture sur un serveur systemd, écriture simulée |
-| 1.2.6, 1.3.0 et 1.3.1 | 94 | Comparaison des schémas |
-| 1.1.60 et 1.2.0 à 1.2.5 | 90 | Comparaison des schémas |
+| 1.3.3 | 558 | Serveur réel sous Docker en laboratoire, six changements, redémarrage, relecture et restauration |
+| 1.3.2 | 554 | Lecture sur un serveur systemd, écriture simulée |
+| 1.3.1 | 550 | Comparaison des schémas |
+| 1.3.0 | 541 | Comparaison des schémas |
+| 1.2.6 | 534 | Comparaison des schémas |
+| 1.2.5 | 526 | Comparaison des schémas |
+| 1.2.1 à 1.2.4 | 524 | Comparaison des schémas |
+| 1.1.60 et 1.2.0 | 522 | Comparaison des schémas |
 | Autres versions | Lecture seule | Interprétation indicative selon le schéma 1.3.3 |
 
 La version de référence est [MeshCentral 1.3.3](https://github.com/MeshCentral-org/MeshCentral/releases/tag/1.3.3). Elle ajoute au catalogue le délai de partage d’écran iOS au niveau du serveur et du domaine, ainsi que la politique des comptes du terminal. Le logiciel ne met jamais MeshCentral à jour. La compatibilité du schéma ne garantit pas le comportement de chaque agent.
@@ -112,7 +116,7 @@ Sur Linux avec GTK, cliquez sur **‹** près du nom MeshCentral pour replier la
 3. « Vérifier et appliquer » affiche les différences, le service détecté, le chemin du fichier et le nombre de modifications communes à tous les domaines. Après redémarrage, le Centre compare les valeurs relues aux changements demandés. Si un autre processus réécrit le fichier pendant un échec, il préserve cette intervention et signale le conflit. Confirmer provoque une sauvegarde de la configuration et un redémarrage qui interrompt les sessions. Prévoyez une fenêtre de maintenance.
 4. « Historique » propose les vingt dernières copies. La prévisualisation recharge seulement les paramètres gérés et autorisés. Vérifiez les différences avant de confirmer. Les copies complètes restent privées sur le serveur sans purge automatique.
 
-Les paramètres s’appliquent au serveur ou au domaine sélectionné. « Postes et groupes » ouvre la console officielle. Les règles individuelles peuvent compléter celles du domaine. Les agents existants ne sont pas réinstallés. Le nom du service et le dossier d’installation restent en lecture seule. Les demandes et notifications peuvent être renforcées et les exceptions automatiques retirées. Aucun mode furtif. Le catalogue ne couvre pas toutes les options de MeshCentral.
+Les paramètres s’appliquent au serveur ou au domaine sélectionné. « Postes et groupes » ouvre la console officielle. Les règles individuelles peuvent compléter celles du domaine. Les agents existants ne sont pas réinstallés. Le nom du service et le dossier d’installation restent en lecture seule. Les demandes d’accord, les notifications et les accords automatiques sont modifiables librement. Aucun masquage d’adresse IP : l’anonymat réseau se règle côté agent, pas ici. Le catalogue couvre l’ensemble des réglages scalaires simples. Les structures non linéaires (tableaux, objets libres, clés dynamiques) restent accessibles dans la console web officielle.
 
 ## Mises à jour
 
@@ -129,9 +133,9 @@ Avec un profil configuré, la vérification des versions est active par défaut 
 
 ### Publications de l’application
 
-La version de cette distribution est **1.0.0**. Renseignez l’URL publique du dépôt GitHub dans **Mises à jour** et enregistrez-la. Le bouton **Voir la version GitHub** ouvre la dernière publication stable. Téléchargez et vérifiez la distribution, conservez l’ancienne et installez la nouvelle dans un dossier séparé. Les profils sont conservés dans le dossier utilisateur. Le programme ne télécharge et n’exécute aucun nouveau code automatiquement.
+La version de cette distribution est **2.0.0**. Renseignez l’URL publique du dépôt GitHub dans **Mises à jour** et enregistrez-la. Le bouton **Voir la version GitHub** ouvre la dernière publication stable. Téléchargez et vérifiez la distribution, conservez l’ancienne et installez la nouvelle dans un dossier séparé. Les profils sont conservés dans le dossier utilisateur. Le programme ne télécharge et n’exécute aucun nouveau code automatiquement.
 
-Pour distribuer le logiciel, indiquez `propriétaire/dépôt` dans le champ `repository` de `release.json` avant de créer l’archive. Actualisez le champ `version` à chaque publication et créez une GitHub Release stable portant le tag correspondant, par exemple `v1.0.0`. Un dépôt sans publication stable ne suffit pas pour le contrôle de version. Le dépôt de l’application est facultatif pour suivre MeshCentral.
+Pour distribuer le logiciel, indiquez `propriétaire/dépôt` dans le champ `repository` de `release.json` avant de créer l’archive. Actualisez le champ `version` à chaque publication et créez une GitHub Release stable portant le tag correspondant, par exemple `v2.0.0`. Un dépôt sans publication stable ne suffit pas pour le contrôle de version. Le dépôt de l’application est facultatif pour suivre MeshCentral.
 
 ## Architecture et tests
 

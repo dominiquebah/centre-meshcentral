@@ -327,7 +327,7 @@
   "Serveurs": "Servers",
   "Service et chemins": "Service and paths",
   "Service indisponible": "Service unavailable",
-  "Service indisponible après relecture. Vérifiez la cible.": "Service unavailable after verification. Check the target.",
+  "Service indisponible après relecture. La configuration écrite est en place et une sauvegarde est disponible dans l'historique. Vérifiez le service.": "Service unavailable after verification. The written configuration is in place and a backup is available in history. Check the service.",
   "Service indisponible. Écriture annulée.": "Service unavailable. Write canceled.",
   "Service ou conteneur": "Service or container",
   "Service redémarré et vérifié": "Service restarted and verified",
@@ -411,7 +411,7 @@
   "versions, jusqu’à": "versions, up to",
   "·    Aucun changement sur le serveur": "·    No changes to the server",
   "·    Dominique BAH    ·    Projet indépendant": "·    Dominique BAH    ·    Independent project",
-  "·    Schéma de référence": "·    Reference schema",
+  "·    Schéma MeshCentral": "·    MeshCentral schema",
   "· Domaine": "· Domain",
   "· Lecture seule": "· Read-only",
   "À corriger": "Needs attention",
@@ -428,5 +428,14 @@
   "●  Mise à jour disponible": "●  Update available",
   "● Mise à jour disponible": "● Update available",
   "Terminez ou annulez vos modifications avant de changer de langue.": "Finish or cancel your changes before switching languages.",
-  "Rouvrir dans l’autre langue ? Les champs non enregistrés seront perdus.": "Reopen in the other language? Unsaved fields will be lost."
+  "Rouvrir dans l’autre langue ? Les champs non enregistrés seront perdus.": "Reopen in the other language? Unsaved fields will be lost.",
+  "Réglages avancés": "Advanced settings",
+  "Valeur non modifiable dans cette vue.": "Value not editable in this view.",
+  "Effacer": "Clear",
+  "Aucun résultat. Effacez les filtres pour tout afficher.": "No results. Clear the filters to show all.",
+  "réglage(s) ·": "setting(s) ·",
+  "modifié": "modified",
+  "Outils": "Tools",
+  "Paramètres ignorés": "Ignored settings",
+  "Certains paramètres de la sauvegarde sont incompatibles avec la configuration actuelle et ont été ignorés.": "Some backup settings are incompatible with the current configuration and were ignored."
 }

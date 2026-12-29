@@ -17,7 +17,7 @@ The Linux GTK interface is also available with `python3 app.py`. Both interfaces
 ## What is included
 
 - Separate profiles for Linux servers running MeshCentral under systemd or Docker.
-- 98 form fields for MeshCentral 1.3.3 with the five bundled extensions enabled. Some fields are restricted or read-only. The offline catalog also documents settings outside the forms.
+- 558 form fields for MeshCentral 1.3.3, combining 98 fields with precise French labels and 460 generated automatically from the official schema. Sensitive values (passwords, keys, certificates) are masked on entry. Two fields (service name and installation folder) are read-only. The offline catalog also documents settings outside the forms.
 - Review of changes, backups before writes, restart checks and a history of recent copies.
 - [Optional extensions](EXTENSIONS.en.md) and a local compatibility catalog. Updating that catalog does not upgrade the server.
 

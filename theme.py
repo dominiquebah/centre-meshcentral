@@ -87,9 +87,14 @@ def apply(window):
     )
 
 
+def scale(window):
+    """Facteur d'échelle Tk (1.0, 1.25, 1.5, 2.0…), pour adapter les colonnes."""
+    return max(1.0, float(window.tk.call("tk", "scaling")))
+
+
 def fit(window, width, height):
     """Dimensionne la fenêtre en pixels logiques et réserve les barres du bureau."""
-    facteur = max(1, float(window.tk.call("tk", "scaling")) * 0.75)
+    facteur = max(1, scale(window) * 0.75)
     x = max(320, window.winfo_screenwidth() - 48)
     y = max(240, window.winfo_screenheight() - 104)
     window.minsize(min(480, x), min(300, y))
@@ -113,7 +118,7 @@ def fit(window, width, height):
 
     def ajuster(event=None):
         """Mesure sans imposer la largeur naturelle des grandes listes."""
-        largeur = max(vue.winfo_width(), round(530 * facteur))
+        largeur = max(vue.winfo_width(), round(420 * facteur))
         hauteur = max(vue.winfo_height(), panneau.winfo_reqheight())
         vue.itemconfigure(cible, width=largeur, height=hauteur)
         vue.configure(scrollregion=(0, 0, largeur, hauteur))

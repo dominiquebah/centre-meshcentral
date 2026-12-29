@@ -1,4 +1,4 @@
-# Vérifications de la distribution 1.0.0
+# Vérifications de la distribution 2.0.0
 
 [English](REFERENCE.en.md) · [Premiers pas](DEBUTER.md)
 
@@ -9,7 +9,7 @@ Essais réalisés le 28 décembre 2026. Le tableau distingue les essais d’int�
 
 | Périmètre | Essai et résultat |
 | --- | --- |
-| MeshCentral 1.3.3, Docker local | Lecture des 98 champs proposés. Modification du mode d’affichage, de la limite des postes, du bouton de retour en haut, de la compression HTTP, du délai iOS et du signal périodique agent. Redémarrage, relecture des six valeurs, aperçu de la première sauvegarde puis restauration. Les valeurs gérées ont retrouvé leur état initial et le contrôle HTTP a réussi. |
+| MeshCentral 1.3.3, Docker local | Lecture des 558 champs proposés. Modification du mode d’affichage, de la limite des postes, du bouton de retour en haut, de la compression HTTP, du délai iOS et du signal périodique agent. Redémarrage, relecture des six valeurs, aperçu de la première sauvegarde puis restauration. Les valeurs gérées ont retrouvé leur état initial et le contrôle HTTP a réussi. |
 | Transport du laboratoire | Le test Docker a remplacé la session SSH par un lancement Python local de la même commande avec le même flux JSON. Le conteneur utilisait un port publié sur 127.0.0.1. |
 | MeshCentral 1.3.2, systemd | Lecture SSH réelle lors de la validation antérieure. Les écritures et les défauts de redémarrage sont simulés sur fichiers temporaires. |
 | Autres versions du tableau | Comparaison des propriétés avec les schémas publics de référence. Aucun essai exhaustif des agents sur chaque version. |
@@ -28,7 +28,7 @@ GDK_BACKEND=x11 xvfb-run -a python3 tests.py
 GDK_BACKEND=x11 xvfb-run -a python3 test_interfaces.py
 ```
 
-Les 29 tests unitaires couvrent notamment les profils, les chemins, les collisions de sauvegarde, les conflits d’écriture, le contrôle des versions, les extensions et les exports. Les tests de copie et de verrouillage utilisent des fonctions POSIX. Exécuter cette suite sous Linux.
+Les 34 tests unitaires couvrent notamment les profils, les chemins, les collisions de sauvegarde, les conflits d’écriture, le contrôle des versions, les extensions et les exports. Les tests de copie et de verrouillage utilisent des fonctions POSIX. Exécuter cette suite sous Linux.
 
 L’essai Docker ne fait pas partie de cette suite hors ligne. Pour le reproduire, utiliser exclusivement une installation de laboratoire sans données de production. Vérifier son état initial, effectuer une modification réversible, contrôler les valeurs après redémarrage, puis prévisualiser et appliquer la copie antérieure. Une réponse HTTP valide ne démontre pas à elle seule la reconnexion de chaque agent.
 

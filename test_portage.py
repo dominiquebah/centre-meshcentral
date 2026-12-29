@@ -16,9 +16,7 @@ class Portage(unittest.TestCase):
         self.assertEqual(len(client.catalogue["1.3.2"]["exclude"]), 4)
         self.assertFalse(client.catalogue["1.3.3"]["exclude"])
         for v in client.catalogue.values():
-            self.assertTrue(
-                set(v["exclude"]) <= fields.core_fields.keys() | modules.OPTIONS.keys()
-            )
+            self.assertTrue(set(v["exclude"]) <= fields.fields.keys())
 
     def test_ios(self):
         for v in [14, 301]:

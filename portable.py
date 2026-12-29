@@ -13,7 +13,7 @@ import languages
 import updates
 from update_window import UpdateWindow
 from tkinter import ttk, messagebox
-import os, sys, subprocess, threading, queue, webbrowser
+import os, sys, subprocess, threading, queue, webbrowser, json
 from client import (
     profiles,
     load,
@@ -23,6 +23,7 @@ from client import (
     target_summary,
     matches,
     request,
+    same,
     check,
     base,
     fields,
@@ -161,27 +162,30 @@ class Manager:
                 else "TButton",
             ).pack(side="left", padx=3)
         flow(actions)
+        ttk.Label(f, text=tr("Outils"), foreground="#536982").grid(
+            row=14, column=0, columnspan=2, sticky="w", pady=(10, 2)
+        )
         upgrade = ttk.Button(
             f, text=tr("Mises à jour"), command=lambda: UpdateWindow(tk.Toplevel(w))
         )
-        upgrade.grid(row=14, column=0, pady=(8, 0))
+        upgrade.grid(row=15, column=0)
         ttk.Button(
             f,
             text=tr("Catalogue et extensions"),
             command=lambda: subprocess.Popen(
                 [sys.executable, str(base / "explorer.py")]
             ),
-        ).grid(row=14, column=1, pady=(8, 0))
+        ).grid(row=15, column=1)
         from assistance import show
 
         ttk.Button(
             f,
             text=tr("Aide et contact · Dominique BAH"),
             command=lambda: show(tk.Toplevel(w)),
-        ).grid(row=15, column=0, columnspan=2, pady=(8, 0))
+        ).grid(row=16, column=0, columnspan=2, pady=(8, 0))
         ttk.Button(
             f, text="FR / EN · " + languages.SWITCH, command=self.switch_language
-        ).grid(row=16, column=0, columnspan=2, pady=(8, 0))
+        ).grid(row=17, column=0, columnspan=2, pady=(8, 0))
         if profiles() and os.getenv("CENTRE_MESH_DEMO") != "1":
             run(
                 w,
@@ -346,7 +350,7 @@ class Console:
         self.c = c
         self.w = w = tk.Toplevel(parent)
         w.title("MeshCentral · " + name)
-        from theme import fit, flow
+        from theme import fit, flow, scale
 
         panel = fit(w, 960, 650)
         banner(
@@ -388,6 +392,9 @@ class Console:
         ttk.Entry(filterbar, width=6, textvariable=self.query).pack(
             side="left", fill="x", expand=True
         )
+        ttk.Button(filterbar, text=tr("Effacer"), command=self.clear_filters).pack(
+            side="left"
+        )
         bottom = ttk.Frame(panel, padding=10)
         bottom.pack(side="bottom", fill="x")
         self.count = tk.StringVar()
@@ -413,7 +420,7 @@ class Console:
         for k, l, width in zip(
             t["columns"],
             [tr("Rubrique"), tr("Paramètre"), tr("Valeur")],
-            [172, 410, 275],
+            [round(172 * scale(w)), round(410 * scale(w)), round(275 * scale(w))],
         ):
             t.heading(k, text=l)
             t.column(k, width=width)
@@ -471,8 +478,20 @@ class Console:
             if d.get("preview") is not None:
                 for k in d["available"]:
                     v = d["preview"].get(k)
-                    if self.allowed(k, v) and v != d["values"].get(k):
+                    if (
+                        not fields[k][2].get("secret")
+                        and self.allowed(k, v)
+                        and v != d["values"].get(k)
+                    ):
                         self.pending[k] = v
+            if d.get("ignored"):
+                messagebox.showinfo(
+                    tr("Paramètres ignorés"),
+                    tr(
+                        "Certains paramètres de la sauvegarde sont incompatibles avec la configuration actuelle et ont été ignorés."
+                    ),
+                    parent=self.w,
+                )
             self.status.set(
                 d["version"]
                 + " · "
@@ -500,23 +519,24 @@ class Console:
 
     def allowed(self, k, v):
         """Vérifie les restrictions du champ pour la valeur proposée."""
-        return (
-            not k.endswith((".companyName", ".serviceName"))
-            and ("autoAccept" not in k or v is False)
-            and ("userConsentFlags" not in k or v is True)
-        )
+        return not k.endswith((".companyName", ".serviceName"))
 
     def text(self, k, v):
         """Formate une valeur pour le tableau."""
         if v is None:
             return tr("Par défaut")
+        if fields[k][2].get("secret"):
+            return "••••"
         if type(v) == bool:
             return tr("Oui") if v else tr("Non")
+        if isinstance(v, (list, dict)):
+            return json.dumps(v, ensure_ascii=False)
         return choices.get(k.split(".")[-1], {}).get(v, str(v))
 
     def draw(self):
         """Applique la recherche et met en évidence les changements."""
         self.table.delete(*self.table.get_children())
+        n = 0
         for k in self.d.get("available", fields if self.d else []):
             g, l, _ = fields[k]
             if self.group.current() and self.group.get() != g:
@@ -531,12 +551,22 @@ class Console:
                 values=(g, l, self.text(k, v)),
                 tags=("changed",) if k in self.pending else (),
             )
-        self.count.set(
-            (
-                str(len(self.pending))
+            n += 1
+        if n == 0 and self.query.get().strip():
+            self.count.set(tr("Aucun résultat. Effacez les filtres pour tout afficher."))
+        else:
+            self.count.set(
+                str(n)
+                + tr(" réglage(s) · ")
+                + str(len(self.pending))
                 + tr(" modification(s) · Double-clic pour modifier")
             )
-        )
+
+    def clear_filters(self):
+        """Réinitialise la recherche et la rubrique."""
+        self.query.set("")
+        self.group.current(0)
+        self.draw()
 
     def edit(self):
         """Ouvre le contrôle adapté au type du paramètre."""
@@ -548,6 +578,14 @@ class Console:
         v = self.pending.get(k, old)
         if k.endswith((".companyName", ".serviceName")):
             return messagebox.showinfo(title, tr("Lecture seule"), parent=self.w)
+        secret = bool(m.get("secret"))
+        opts = choices.get(k.split(".")[-1]) or (
+            [True, False] if m["type"] == "boolean" else None
+        )
+        if opts and not secret and old is not None and old not in opts:
+            return messagebox.showinfo(
+                title, tr("Valeur non modifiable dans cette vue."), parent=self.w
+            )
         win = tk.Toplevel(self.w)
         win.title(title)
         win.transient(self.w)
@@ -556,10 +594,7 @@ class Console:
 
         panel = fit(win, 555, 215)
         ttk.Label(panel, text=title + "\n" + k, padding=14).pack()
-        opts = choices.get(k.split(".")[-1]) or (
-            [True, False] if m["type"] == "boolean" else None
-        )
-        if opts:
+        if opts and not secret:
             vals = [x for x in [None, *opts] if x == old or self.allowed(k, x)]
             e = ttk.Combobox(
                 panel,
@@ -569,20 +604,34 @@ class Console:
             )
             e.current(vals.index(v) if v in vals else 0)
         else:
-            e = ttk.Entry(panel, width=45)
-            e.insert(0, "" if v is None else str(v))
+            e = ttk.Entry(panel, width=45, show="•" if secret else "")
+            e.insert(0, "" if (secret or v is None) else str(v))
         e.pack(padx=18, fill="x")
         e.focus_set()
 
         def commit():
             """Convertit la saisie et mémorise uniquement la différence."""
+            if secret:
+                value = e.get() or None
+                if value is None or value == old:
+                    self.pending.pop(k, None)
+                else:
+                    self.pending[k] = value
+                win.destroy()
+                self.draw()
+                return
             value = vals[e.current()] if opts else e.get() or None
             if value is not None and m["type"] == "integer":
                 try:
                     value = int(value)
                 except ValueError:
                     return messagebox.showerror(title, tr("Entier attendu"), parent=win)
-            if value == old or (old == "" and value is None):
+            if value is not None and m["type"] == "number":
+                try:
+                    value = float(value)
+                except ValueError:
+                    return messagebox.showerror(title, tr("Nombre attendu"), parent=win)
+            if same(value, old):
                 self.pending.pop(k, None)
             elif self.allowed(k, value):
                 self.pending[k] = value

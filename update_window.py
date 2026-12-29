@@ -33,9 +33,9 @@ class UpdateWindow:
         tk.Label(
             bar,
             text=(
-                "Application "
+                tr("Application ")
                 + str(u.RELEASE["version"])
-                + tr("    ·    Schéma de référence ")
+                + tr("    ·    Schéma MeshCentral ")
                 + str(u.REFERENCE)
                 + tr("    ·    Aucun changement sur le serveur")
             ),

@@ -1,16 +1,26 @@
 """Construit hors exécution la liste des options compatibles par version."""
 
 import json, urllib.request, hashlib
-from fields import core_fields, roots, Path
-import modules
+from pathlib import Path
+from fields import all_scalars
 
-fields = {
-    **core_fields,
-    **{
-        k: ("", label, modules.metadata(roots, k))
-        for k, label in modules.OPTIONS.items()
-    },
-}
+# Toutes les feuilles scalaires du schéma de référence (1.3.3).
+SCALARS = all_scalars()
+
+
+def _same(ref, item, attr):
+    """Compare un attribut de schéma en tolérant l'ordre des listes."""
+    r = ref.get(attr)
+    i = item.get(attr)
+    if attr in ("type", "enum"):
+        if attr == "enum" and (r is None) != (i is None):
+            return False
+        if r is None and i is None:
+            return True
+        r = r if isinstance(r, list) else [r]
+        i = i if isinstance(i, list) else [i]
+        return sorted(map(str, r)) == sorted(map(str, i))
+    return r == i
 
 
 def main():
@@ -34,23 +44,23 @@ def main():
         data = urllib.request.urlopen(url, timeout=12).read()
         props = json.loads(data)["properties"]
         absent = []
-        for k, (_, _, m) in fields.items():
+        for path, ref, _ in SCALARS:
             try:
                 item = (
                     props["settings"]
-                    if k.startswith("s.")
+                    if path.startswith("s.")
                     else props["domains"]["additionalProperties"]
                 )
-                for bit in k.split(".")[1:]:
+                for bit in path.split(".")[1:]:
                     item = item["properties"][bit]
                 if any(
-                    item.get(a) != m.get(a)
-                    for a in ("type", "minimum", "maximum", "default", "enum")
+                    not _same(ref, item, attr)
+                    for attr in ("type", "minimum", "maximum", "default", "enum")
                 ):
-                    absent.append(k)
-            except KeyError:
-                absent.append(k)
-        print(version, len(fields) - len(absent))
+                    absent.append(path)
+            except (KeyError, TypeError):
+                absent.append(path)
+        print(version, len(SCALARS) - len(absent))
         out[version] = dict(
             source=url, sha256=hashlib.sha256(data).hexdigest(), exclude=absent
         )

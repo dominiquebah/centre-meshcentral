@@ -4,7 +4,7 @@ from languages import tr, LANG
 import csv, json, sys, os, subprocess
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-from fields import fields, core_fields, roots
+from fields import fields, core_fields, roots, generated_fields
 import modules, updates
 
 
@@ -49,11 +49,13 @@ def rows():
         )
         status = tr("Référence")
         if k in fields:
-            status = tr("Formulaire") if k in core_fields else "Extension"
+            status = (
+                tr("Formulaire")
+                if (k in core_fields or k in generated_fields)
+                else "Extension"
+            )
             if k.endswith((".companyName", ".serviceName")):
                 status = tr("Lecture seule")
-            if "autoAccept" in k or "userConsentFlags" in k:
-                status = tr("Encadré")
         elif k in modules.OPTIONS:
             status = tr("Disponible")
         t = m.get("type", tr("Référence") if "$ref" in m else "—")
@@ -183,6 +185,10 @@ class Explorer:
 
     def grid(self, parent, labels, widths):
         """Crée une liste avec défilement dans les deux directions."""
+        from theme import scale
+
+        zoom = scale(self.w)
+        widths = [round(x * zoom) for x in widths]
         frame = ttk.Frame(parent)
         frame.pack(fill="both", expand=True)
         t = ttk.Treeview(

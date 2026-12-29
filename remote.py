@@ -52,22 +52,55 @@ def key(o, k):
     return matches[0] if matches else k
 
 
+def _strict_equal(a, b):
+    """Égalité stricte type + valeur : un booléen ne vaut jamais un nombre."""
+    return type(a) is type(b) and a == b
+
+
 # Résout un chemin dans les paramètres serveur ou dans le domaine principal.
 def field(c, k, create=False):
-    """Résout le parent et le nom du champ, avec création optionnelle."""
+    """Résout le parent et le nom du champ, avec création optionnelle.
+
+    Un parent non-objet (section booléenne) rend ses enfants indisponibles à la
+    lecture et refuse toute écriture : on ne convertit jamais silencieusement un
+    booléen en objet. Les clés en double (même casse) sont refusées par ``key``.
+    """
     a, *parts = k.split(".")
     o = c["settings"] if a == "s" else c["domains"][DOMAIN]
     for p in parts[:-1]:
+        if not isinstance(o, dict):
+            if create:
+                raise ValueError("Impossible d'écrire un enfant d'une section non-objet.")
+            return {}, k
         name = key(o, p)
         if create and name not in o:
             o[name] = {}
         o = o.get(name, {})
+    if not isinstance(o, dict):
+        if create:
+            raise ValueError("Impossible d'écrire un enfant d'une section non-objet.")
+        return {}, k
     return o, key(o, parts[-1])
+
+
+def descendable(c, k):
+    """Vrai si le chemin ne descend que dans des objets (champ éditable)."""
+    a, *parts = k.split(".")
+    o = c["settings"] if a == "s" else c["domains"][DOMAIN]
+    for p in parts[:-1]:
+        if not isinstance(o, dict):
+            return False
+        o = o.get(key(o, p), {})
+    return isinstance(o, dict)
 
 
 # Filtre les valeurs pour éviter de rapatrier le fichier complet.
 def select(c, keys):
-    """Extrait seulement les champs demandés pour le profil."""
+    """Extrait seulement les champs demandés pour le profil.
+
+    Une section booléenne (ex. « sqlite3 » à faux) rend ses enfants
+    indisponibles sans interrompre la lecture des autres rubriques.
+    """
     out = {}
     for k in keys:
         o, n = field(c, k)
@@ -230,12 +263,7 @@ def process(q):
         if not healthy():
             return dict(error="Service indisponible. Écriture annulée.")
         for k, v in changes.items():
-            if (
-                k not in keys
-                or k.endswith((".companyName", ".serviceName"))
-                or ("autoAccept" in k and v is not False)
-                or ("userConsentFlags" in k and v is not True)
-            ):
+            if k not in keys or k.endswith((".companyName", ".serviceName")):
                 raise ValueError
             o, n = field(c, k, v is not None)
             if v is None:
@@ -272,9 +300,16 @@ def process(q):
         result = process(dict(keys=q["keys"]))
         if not result.get("ok"):
             return dict(
-                error="Service indisponible après relecture. Vérifiez la cible."
+                error=(
+                    "Service indisponible après relecture. La configuration écrite "
+                    "est en place et une sauvegarde est disponible dans l'historique. "
+                    "Vérifiez le service."
+                )
             )
-        if any(result["values"].get(k) != v for k, v in changes.items()):
+        if any(
+            not _strict_equal(result["values"].get(k), v)
+            for k, v in changes.items()
+        ):
             return dict(
                 error="Les réglages relus diffèrent des valeurs demandées. Vérifiez la configuration avant de continuer."
             )
@@ -282,26 +317,34 @@ def process(q):
     backups = snapshots()
     old = next((x for x in backups if x.name == q.get("preview")), None)
     preview = None
+    ignored = []
     if q.get("preview"):
         if old is None:
             return dict(error="Sauvegarde indisponible. Actualisez la liste.")
         try:
-            saved = json.loads(old.read_bytes())
+            saved = json.loads(old.read_bytes(), object_pairs_hook=unique_object)
             if DOMAIN not in saved.get("domains", {}):
                 raise KeyError
-            preview = select(saved, keys)
+            # Une sauvegarde peut contenir des champs désormais indisponibles
+            # (ex. enfant d'une section booléenne ou exclu par la version).
+            # Ils sont ignorés et signalés à l'utilisateur.
+            editable = set(k for k in keys if descendable(c, k))
+            read = select(saved, q["keys"])
+            ignored = [k for k in read if k not in editable]
+            preview = {k: read[k] for k in read if k in editable}
         except (ValueError, TypeError, KeyError, AttributeError):
             return dict(error="Sauvegarde incompatible avec le domaine sélectionné.")
     return dict(
         hash=h,
         values=select(c, keys),
-        available=keys,
+        available=[k for k in keys if descendable(c, k)],
         known=version in CAT,
         detail=DETAIL,
         version=version,
         ok=healthy(),
         history=[x.name for x in backups],
         preview=preview,
+        ignored=ignored,
     )
 
 

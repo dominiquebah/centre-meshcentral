@@ -14,7 +14,7 @@ def main():
     with tempfile.TemporaryDirectory() as home:
         os.environ.update(HOME=home, CENTRE_MESH_DEMO="1")
         from languages import LANG, tr
-        import portable, assistance, explorer, app
+        import portable, assistance, explorer, app, fields
         import tkinter as tk
         from unittest.mock import patch
         from update_window import UpdateWindow
@@ -32,13 +32,24 @@ def main():
             console = portable.Console(root, None, "Démo")
             root.after(420, root.quit)
             root.mainloop()
-            assert len(console.table.get_children()) == 98
+            assert len(console.table.get_children()) == len(fields.fields)
             console.query.set("quality" if LANG == "en" else "qualite")
             assert "s.allowHighQualityDesktop" in console.table.get_children()
             console.pending = {"d.nightMode": 1}
             with patch.object(portable.messagebox, "showinfo") as info:
                 console.apply()
                 info.assert_called_once()
+            # régression : une valeur hors liste ne doit pas préparer de suppression
+            console.query.set("")
+            console.pending = {}
+            console.d["values"]["s.cookieIpCheck"] = False
+            console.d["available"] = ["s.cookieIpCheck"]
+            console.draw()
+            console.table.selection_set("s.cookieIpCheck")
+            with patch.object(portable.messagebox, "showinfo") as info:
+                console.edit()
+                info.assert_called_once()
+            assert not console.pending
             assistance.show(tk.Toplevel(root))
             UpdateWindow(tk.Toplevel(root))
             catalogue = explorer.Explorer(tk.Toplevel(root))

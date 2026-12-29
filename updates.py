@@ -119,7 +119,11 @@ def flatten(doc):
             if not isinstance(m, dict):
                 raise ValueError(tr("Propriété non reconnue."))
             key = prefix + "." + k
-            out[key] = {a: b for a, b in m.items() if a != "properties"}
+            out[key] = {
+                a: b
+                for a, b in m.items()
+                if a in ("type", "minimum", "maximum", "default", "enum")
+            }
             walk(key, m)
 
     walk("s", props["settings"])
@@ -235,10 +239,15 @@ def check(force=False):
     if not force and not prefs["auto"]:
         return {}
     cache = read("latest.json", {})
+    cache_time = cache.get("time")
+    if not isinstance(cache_time, (int, float)):
+        cache_time = 0
+    has_error = any(str(k).endswith("_error") for k in cache)
+    delay = 3600 if has_error else 86400
     if (
         not force
         and cache.get("repo") == prefs["repo"]
-        and 0 <= time.time() - cache.get("time", 0) < 86400
+        and 0 <= time.time() - cache_time < delay
     ):
         return cache
     result = dict(repo=prefs["repo"], time=time.time())

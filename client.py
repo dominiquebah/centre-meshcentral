@@ -205,7 +205,7 @@ def transport(alias, cmd, payload):
     attendus = {
         "values": dict, "version": str, "available": list, "hash": str,
         "ok": bool, "known": bool, "history": list, "detail": dict,
-        "preview": (dict, type(None)),
+        "preview": (dict, type(None)), "ignored": list,
     }
     if any(k not in response or not isinstance(response[k], nature)
            for k, nature in attendus.items()):
@@ -249,11 +249,7 @@ def check(values, pending, partial=False):
     merged = {**values, **pending}
     for k, v in pending.items():
         g, label, m = fields[k]
-        if (
-            k.endswith((".companyName", ".serviceName"))
-            or ("autoAccept" in k and v is not False)
-            or ("userConsentFlags" in k and v is not True)
-        ):
+        if k.endswith((".companyName", ".serviceName")):
             raise ValueError(label)
         if v is None:
             continue
@@ -266,7 +262,15 @@ def check(values, pending, partial=False):
             raise ValueError(label)
         if m["type"] == "integer" and (
             type(v) != int
-            or not m.get("minimum", 0 if k.split(".")[-1] in choices else 1)
+            or not m.get("minimum", 0)
+            <= v
+            <= m.get("maximum", 2147483647)
+        ):
+            raise ValueError(label)
+        if m["type"] == "number" and (
+            isinstance(v, bool)
+            or not isinstance(v, (int, float))
+            or not m.get("minimum", 0)
             <= v
             <= m.get("maximum", 2147483647)
         ):
@@ -305,3 +309,23 @@ def matches(query, *parts):
 
     text = fold(" ".join(parts))
     return all(word in text for word in fold(query).split())
+
+
+def same(v, old):
+    """Compare une saisie typée à une valeur lue, en tolérant les types mixtes.
+
+    Les unions de types du schéma (ex. « boolean|string ») sont affichées comme
+    du texte : une valeur booléenne lue est donc comparée à sa représentation.
+    Un booléen n'est jamais confondu avec un nombre (True != 1).
+    """
+    if old == "" and v is None:
+        return True
+    if v is None or old is None:
+        return v is None and old is None
+    if isinstance(v, bool) and isinstance(old, bool):
+        return v == old
+    if isinstance(v, bool) or isinstance(old, bool):
+        return str(v) == str(old)
+    if isinstance(v, (int, float)) and isinstance(old, (int, float)):
+        return v == old
+    return str(v) == str(old)
