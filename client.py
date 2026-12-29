@@ -253,8 +253,12 @@ def check(values, pending, partial=False):
             raise ValueError(label)
         if v is None:
             continue
-        if m["type"] == "string" and (not isinstance(v, str) or "\x00" in v):
-            raise ValueError(label)
+        if m["type"] == "string":
+            if m.get("union"):
+                if not isinstance(v, (str, list, dict, bool, int, float, type(None))):
+                    raise ValueError(label)
+            elif not isinstance(v, str) or "\x00" in v:
+                raise ValueError(label)
         opts = choices.get(k.split(".")[-1])
         if m["type"] == "boolean" and type(v) != bool:
             raise ValueError(label)
