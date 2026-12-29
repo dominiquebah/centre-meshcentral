@@ -131,7 +131,7 @@ With a configured profile, version checks are enabled by default at startup with
 
 ### Application releases
 
-This distribution is version **2.0.1**. Enter the public repository URL in **Updates** and save it. The **View GitHub version** button opens the latest stable release. Download and verify the distribution, keep the old one and install the new one in a separate folder. Profiles are kept in the user folder. The program never downloads or runs new code automatically.
+This distribution is version **2.0.2**. Enter the public repository URL in **Updates** and save it. The **View GitHub version** button opens the latest stable release. Download and verify the distribution, keep the old one and install the new one in a separate folder. Profiles are kept in the user folder. The program never downloads or runs new code automatically.
 
 To distribute the software, set `owner/repository` in the `repository` field of `release.json` before building the archive. Update the `version` field on every release and create a stable GitHub Release with the matching tag, for example `v2.0.0`. A repository without a stable release is not enough for version control. The application repository is optional for tracking MeshCentral.
 
@@ -152,6 +152,16 @@ python3 -m unittest discover
 xvfb-run -a /usr/bin/python3 tests.py
 GDK_BACKEND=x11 xvfb-run -a /usr/bin/python3 test_interfaces.py
 ```
+
+## 📖 The book — « MeshCentral in situations »
+
+A free ebook by **Dominique BAH**: a guide to the **pré-paramétrages**
+of the Control Center, organized by real-life situations — recover a stolen
+laptop, assist a person with reduced mobility, protect a journalist's sources.
+Written for non-technical readers.
+
+- 📥 [Download the book (PDF, English)](livre/Centre-MeshCentral-Book.pdf)
+- 📥 [Télécharger le livre (PDF, français)](livre/Centre-MeshCentral-Livre.pdf)
 
 ## License
 
