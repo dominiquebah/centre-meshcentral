@@ -439,5 +439,14 @@
   "modifié": "modified",
   "Outils": "Tools",
   "Paramètres ignorés": "Ignored settings",
-  "Certains paramètres de la sauvegarde sont incompatibles avec la configuration actuelle et ont été ignorés.": "Some backup settings are incompatible with the current configuration and were ignored."
+  "Certains paramètres de la sauvegarde sont incompatibles avec la configuration actuelle et ont été ignorés.": "Some backup settings are incompatible with the current configuration and were ignored.",
+  "Booléen": "Boolean",
+  "Texte": "Text",
+  "Tableau": "Array",
+  "Nombre": "Number",
+  "Entier": "Integer",
+  "Copie ancienne d'origine inconnue": "Old copy of unknown origin",
+  "Port modifié": "Port changed",
+  "Le port du serveur est désormais ": "The server port is now ",
+  ". Mettez à jour le profil avant la prochaine connexion.": ". Update the profile before the next connection."
 }
