@@ -379,6 +379,7 @@
   "Version déjà prise en charge.": "Version already supported.",
   "Version non stable.": "Not a stable release.",
   "Version stable attendue au format 1.2.3.": "Expected a stable version such as 1.2.3.",
+  "Aucune version stable trouvée.": "No stable version found.",
   "Voir la version GitHub": "View GitHub release",
   "Voir les changements": "View changes",
   "Vérification": "Review",
