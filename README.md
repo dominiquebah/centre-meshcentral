@@ -96,7 +96,7 @@ The SSH account must be able to read files, create private copies, preserve owne
 
 **Catalog and extensions** lets you browse the official 1.3.3 schema offline and export filtered results to CSV. It lists 807 named properties and 59 structure entries, including array items, dynamic models and patterns. A property shared by several domains is described once. This view never shows server values.
 
-The five built-in extensions add 27 fields for appearance, fleet, web performance, limits and sessions. The forms offer 558 reference fields: 98 with precise French labels (2 read-only) and 460 generated automatically from the official schema. Confidential values (passwords, keys, certificates) are masked on entry. **Reference** marks a documentation entry. **Available** marks an inactive module option. Additional sections are reached by scrolling the left column.
+The five built-in extensions add 27 fields for appearance, fleet, web performance, limits and sessions. The forms offer 557 reference fields: 98 with precise French labels (2 read-only) and 459 generated automatically from the official schema. Confidential values (passwords, keys, certificates) are masked on entry. **Reference** marks a documentation entry. **Available** marks an inactive module option. Additional sections are reached by scrolling the left column.
 
 Read the [extensions guide](EXTENSIONS.en.md) to try the provided personal module. The table below assumes the five built-in extensions active and no personal extension. The last Docker trial covered six changes, including four extension fields. Not every possible combination has been tested.
 
@@ -104,8 +104,8 @@ Read the [extensions guide](EXTENSIONS.en.md) to try the provided personal modul
 
 | MeshCentral | Fields offered | Verification |
 | --- | ---: | --- |
-| 1.3.3 | 558 | Real Docker server in the lab, six changes, restart, re-read and restore |
-| 1.3.2 | 554 | Read on a systemd server, simulated write |
+| 1.3.3 | 557 | Real Docker server in the lab, six changes, restart, re-read and restore |
+| 1.3.2 | 553 | Read on a systemd server, simulated write |
 | 1.3.1 | 550 | Schema comparison |
 | 1.3.0 | 541 | Schema comparison |
 | 1.2.6 | 534 | Schema comparison |
@@ -160,8 +160,8 @@ of the Control Center, organized by real-life situations — recover a stolen
 laptop, assist a person with reduced mobility, protect a journalist's sources.
 Written for non-technical readers.
 
-- 📥 [Download the book (PDF, English)](livre/Centre-MeshCentral-Book.pdf)
-- 📥 [Télécharger le livre (PDF, français)](livre/Centre-MeshCentral-Livre.pdf)
+- 📥 [Download the book (PDF, English)](https://github.com/dominiquebah/centre-meshcentral/raw/main/livre/Centre-MeshCentral-Book.pdf)
+- 📥 [Télécharger le livre (PDF, français)](https://github.com/dominiquebah/centre-meshcentral/raw/main/livre/Centre-MeshCentral-Livre.pdf)
 
 ## License
 
