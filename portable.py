@@ -605,7 +605,7 @@ class Console:
             e.current(vals.index(v) if v in vals else 0)
         else:
             e = ttk.Entry(panel, width=45, show="•" if secret else "")
-            e.insert(0, "" if (secret or v is None) else str(v))
+            e.insert(0, "" if (secret or v is None) else (json.dumps(v) if isinstance(v, (list, dict, bool)) else str(v)))
         e.pack(padx=18, fill="x")
         e.focus_set()
 
@@ -631,6 +631,14 @@ class Console:
                     value = float(value)
                 except ValueError:
                     return messagebox.showerror(title, tr("Nombre attendu"), parent=win)
+            if m.get("union") and isinstance(value, str):
+                if value[:1] in ("[", "{"):
+                    try:
+                        value = json.loads(value)
+                    except (ValueError, TypeError):
+                        pass
+                elif value.strip().lower() in ("true", "false"):
+                    value = value.strip().lower() == "true"
             if same(value, old):
                 self.pending.pop(k, None)
             elif self.allowed(k, value):
