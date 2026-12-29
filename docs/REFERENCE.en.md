@@ -18,7 +18,7 @@ Use a separate profile for each server and domain. Enter the public HTTPS port a
 
 ## Versions and updates
 
-The bundled profiles cover 558 fields for 1.3.3, 554 for 1.3.2 and 522 to 550 for 1.1.60 through 1.3.1. Unknown versions start in read-only mode. Integration testing covered a local Docker server running 1.3.3 and a read-only systemd connection to 1.3.2. Other versions were compared by schema.
+The bundled profiles cover 557 fields for 1.3.3, 553 for 1.3.2 and 522 to 550 for 1.1.60 through 1.3.1. Unknown versions start in read-only mode. Integration testing covered a local Docker server running 1.3.3 and a read-only systemd connection to 1.3.2. Other versions were compared by schema.
 
 Updates checks GitHub once a day at startup when a profile exists. Turn this off in Updates if you prefer manual checks. Review schema differences before activating a catalog. Restore previous changes only the local catalog. To follow application releases, enter the public owner/repository name. Installing a new program version is manual.
 
