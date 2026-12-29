@@ -133,7 +133,7 @@ Avec un profil configuré, la vérification des versions est active par défaut 
 
 ### Publications de l’application
 
-La version de cette distribution est **2.0.1**. Renseignez l’URL publique du dépôt GitHub dans **Mises à jour** et enregistrez-la. Le bouton **Voir la version GitHub** ouvre la dernière publication stable. Téléchargez et vérifiez la distribution, conservez l’ancienne et installez la nouvelle dans un dossier séparé. Les profils sont conservés dans le dossier utilisateur. Le programme ne télécharge et n’exécute aucun nouveau code automatiquement.
+La version de cette distribution est **2.0.2**. Renseignez l’URL publique du dépôt GitHub dans **Mises à jour** et enregistrez-la. Le bouton **Voir la version GitHub** ouvre la dernière publication stable. Téléchargez et vérifiez la distribution, conservez l’ancienne et installez la nouvelle dans un dossier séparé. Les profils sont conservés dans le dossier utilisateur. Le programme ne télécharge et n’exécute aucun nouveau code automatiquement.
 
 Pour distribuer le logiciel, indiquez `propriétaire/dépôt` dans le champ `repository` de `release.json` avant de créer l’archive. Actualisez le champ `version` à chaque publication et créez une GitHub Release stable portant le tag correspondant, par exemple `v2.0.0`. Un dépôt sans publication stable ne suffit pas pour le contrôle de version. Le dépôt de l’application est facultatif pour suivre MeshCentral.
 
@@ -154,6 +154,16 @@ python3 -m unittest discover
 xvfb-run -a /usr/bin/python3 tests.py
 GDK_BACKEND=x11 xvfb-run -a /usr/bin/python3 test_interfaces.py
 ```
+
+## 📖 Le livre — « MeshCentral en situations »
+
+Un livre gratuit de **Dominique BAH** : un guide des **pré-paramétrages** du
+Centre de contrôle, organisé par situations réelles — récupérer un portable
+volé, assister une personne à mobilité réduite, protéger les sources d'un
+journaliste. Écrit pour les non-informaticiens.
+
+- 📥 [Télécharger le livre (PDF, anglais)](livre/Centre-MeshCentral-Book.pdf)
+- 📥 [Télécharger le livre (PDF, français)](livre/Centre-MeshCentral-Livre.pdf)
 
 ## Licences
 
