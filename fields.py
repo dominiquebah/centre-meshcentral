@@ -222,7 +222,8 @@ for package in packages:
 
 _SECRET_WORDS = (
     "password", "pass", "secret", "token", "accesskey", "sessionkey", "psk",
-    "cert", "credentials", "privatekey", "publickey", "encrypt", "decrypt",
+    "credentials", "privatekey", "publickey", "encrypt", "decrypt",
+    "loginkey", "agentkey", "tlscert", "agentcert", "cacert", "certificate",
 )
 
 
@@ -277,9 +278,9 @@ def _scalar_leaves(node, prefix):
         kind = value.get("type")
         if isinstance(kind, list):
             # Une union n'est éditable en texte que si « string » y figure.
-            # Les autres (booléen|nombre, tableau…) n'ont pas de forme sûre.
+            # Le type « union » conserve la forme JSON (chaîne ou tableau).
             if "string" in kind:
-                result.append((path, value, "string"))
+                result.append((path, value, "union"))
         elif kind in ("boolean", "integer", "number", "string"):
             result.append((path, value, kind))
     return result
@@ -325,8 +326,12 @@ for path, meta, kind in all_scalars():
     if path in fields:
         continue
     m = dict(meta)
-    m["type"] = kind
-    if kind == "string" and _is_secret(path):
+    if kind == "union":
+        m["union"] = True
+        m["type"] = "string"
+    else:
+        m["type"] = kind
+    if m["type"] == "string" and _is_secret(path):
         m["secret"] = True
     _rows.append((_group_for(path, _segment_counts), path, m))
     name = path.split(".")[-1]
