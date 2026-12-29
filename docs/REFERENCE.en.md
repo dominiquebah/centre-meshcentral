@@ -1,6 +1,6 @@
 # Server setup and troubleshooting
 
-[First steps](START.md) · [Home](../README.en.md)
+[First steps](START.md) · [Home](../README.md)
 
 ## Before connecting
 
