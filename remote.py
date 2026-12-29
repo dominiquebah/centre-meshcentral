@@ -12,7 +12,7 @@ Les sauvegardes complètes restent sur le serveur. Seuls les champs gérés
 sont extraits pour les formulaires et pour les aperçus de restauration.
 """
 
-import os, json, sys, hashlib, fcntl, subprocess, time, tempfile, signal
+import os, json, sys, re, hashlib, fcntl, subprocess, time, tempfile, signal
 from pathlib import Path
 
 # Sous SSH, ces fonctions précèdent déjà ce module dans le flux envoyé.
@@ -130,11 +130,16 @@ def write(data):
 
 def snapshots():
     """Ne propose que les sauvegardes locales ordinaires, jamais les liens symboliques."""
+    source = hashlib.sha256(str(P).encode()).hexdigest()[:8]
     return sorted(
         (
             p
-            for p in B.glob("????????-??????.json")
+            for p in B.glob("*.json")
             if not p.is_symlink() and p.is_file()
+            and (
+                p.name.startswith(source + "-")
+                or re.fullmatch(r"[0-9]{8}-[0-9]{6}\.json", p.name)
+            )
         ),
         reverse=True,
     )[:20]
@@ -153,8 +158,9 @@ def backup(raw):
         stream.write(raw)
         stream.flush()
         os.fsync(stream.fileno())
+        source = hashlib.sha256(str(P).encode()).hexdigest()[:8]
         for attempt in range(3):
-            path = B / (time.strftime("%Y%m%d-%H%M%S") + ".json")
+            path = B / (source + "-" + time.strftime("%Y%m%d-%H%M%S") + ".json")
             try:
                 os.link(stream.name, path)
             except FileExistsError:
@@ -170,6 +176,10 @@ def backup(raw):
     raise ValueError("Sauvegarde déjà en cours. Actualisez puis réessayez.")
 
 
+# Port configuré à contrôler après un changement de s.port (systemd).
+CHECK_PORT = None
+
+
 # Contrôle le service et la réponse HTTP locale derrière le proxy.
 def healthy():
     """Contrôle la cible et sa réponse HTTP locale."""
@@ -181,7 +191,7 @@ def healthy():
             return False
     elif subprocess.run(["systemctl", "is-active", "--quiet", NAME]).returncode:
         return False
-    port = docker_port(NAME, PORT) if MODE == "docker" else PORT
+    port = docker_port(NAME, PORT) if MODE == "docker" else (CHECK_PORT or PORT)
     return (
         subprocess.run(
             [
@@ -237,6 +247,7 @@ def main(q):
 # Refuse les modifications concurrentes, sauvegarde puis rétablit le fichier en cas d’échec.
 def process(q):
     """Vérifie la version et l’empreinte, sauvegarde puis restaure en cas d’échec."""
+    global CHECK_PORT
     raw = P.read_bytes()
     c = json.loads(raw, object_pairs_hook=unique_object)
     if (
@@ -274,6 +285,8 @@ def process(q):
                         parent.pop(section)
             else:
                 o[n] = v
+        if MODE != "docker":
+            CHECK_PORT = c.get("settings", {}).get("port")
         signal.signal(signal.SIGHUP, signal.SIG_IGN)
         backup(raw)
         if P.read_bytes() != raw:
