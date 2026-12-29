@@ -323,11 +323,12 @@ _segment_counts = Counter(
 )
 _rows = []
 for path, meta, kind in all_scalars():
-    if path in fields:
+    if path in fields or path in modules.OPTIONS:
         continue
     m = dict(meta)
     if kind == "union":
         m["union"] = True
+        m["union_kinds"] = meta.get("type")
         m["type"] = "string"
     else:
         m["type"] = kind
