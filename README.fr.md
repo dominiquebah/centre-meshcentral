@@ -44,7 +44,7 @@ Je suis **Dominique BAH**. Je propose une intervention à distance pour vérifie
 
 **Catalogue et extensions** permet de parcourir le schéma officiel 1.3.3 hors ligne et d’exporter les résultats filtrés en CSV. Il recense 807 propriétés nommées et 59 entrées de structure, dont les éléments de tableaux, les modèles dynamiques et les motifs. Une propriété partagée par plusieurs domaines est décrite une seule fois. Cette vue n’affiche aucune valeur du serveur.
 
-Les cinq extensions intégrées ajoutent 27 champs pour l’apparence, le parc, les performances web, les limites et les sessions. Les formulaires proposent 558 champs de référence : 98 aux libellés français précis (dont 2 en lecture seule) et 460 générés automatiquement depuis le schéma officiel. Les valeurs confidentielles (mots de passe, clés, certificats) sont masquées à la saisie. La mention **Référence** indique une entrée documentaire. **Disponible** désigne une option de module inactive. Les rubriques supplémentaires sont accessibles en faisant défiler la colonne de gauche.
+Les cinq extensions intégrées ajoutent 27 champs pour l’apparence, le parc, les performances web, les limites et les sessions. Les formulaires proposent 557 champs de référence : 98 aux libellés français précis (dont 2 en lecture seule) et 459 générés automatiquement depuis le schéma officiel. Les valeurs confidentielles (mots de passe, clés, certificats) sont masquées à la saisie. La mention **Référence** indique une entrée documentaire. **Disponible** désigne une option de module inactive. Les rubriques supplémentaires sont accessibles en faisant défiler la colonne de gauche.
 
 Consultez le [guide des extensions](EXTENSIONS.md) pour essayer le module personnel fourni. Le tableau suivant suppose les cinq extensions intégrées actives et aucune extension personnelle. Le dernier essai sous Docker a porté sur six changements, dont quatre champs des extensions. La totalité des combinaisons possibles n’a pas été testée.
 
@@ -52,8 +52,8 @@ Consultez le [guide des extensions](EXTENSIONS.md) pour essayer le module person
 
 | MeshCentral | Champs proposés | Vérifications |
 | --- | ---: | --- |
-| 1.3.3 | 558 | Serveur réel sous Docker en laboratoire, six changements, redémarrage, relecture et restauration |
-| 1.3.2 | 554 | Lecture sur un serveur systemd, écriture simulée |
+| 1.3.3 | 557 | Serveur réel sous Docker en laboratoire, six changements, redémarrage, relecture et restauration |
+| 1.3.2 | 553 | Lecture sur un serveur systemd, écriture simulée |
 | 1.3.1 | 550 | Comparaison des schémas |
 | 1.3.0 | 541 | Comparaison des schémas |
 | 1.2.6 | 534 | Comparaison des schémas |
@@ -162,8 +162,8 @@ Centre de contrôle, organisé par situations réelles — récupérer un portab
 volé, assister une personne à mobilité réduite, protéger les sources d'un
 journaliste. Écrit pour les non-informaticiens.
 
-- 📥 [Télécharger le livre (PDF, anglais)](livre/Centre-MeshCentral-Book.pdf)
-- 📥 [Télécharger le livre (PDF, français)](livre/Centre-MeshCentral-Livre.pdf)
+- 📥 [Télécharger le livre (PDF, anglais)](https://github.com/dominiquebah/centre-meshcentral/raw/main/livre/Centre-MeshCentral-Book.pdf)
+- 📥 [Télécharger le livre (PDF, français)](https://github.com/dominiquebah/centre-meshcentral/raw/main/livre/Centre-MeshCentral-Livre.pdf)
 
 ## Licences
 
