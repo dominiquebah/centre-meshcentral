@@ -1,4 +1,4 @@
-# Vérifications de la distribution 2.0.0
+# Vérifications de la distribution 2.0.2
 
 [English](REFERENCE.en.md) · [Premiers pas](DEBUTER.md)
 
